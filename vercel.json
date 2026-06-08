@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": "slither-sol",
+  "builds": [{"src":"index.html","use":"@vercel/static"}],
+  "routes": [{"src":"/(.*)","dest":"/index.html"}],
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      {"key":"Cross-Origin-Opener-Policy","value":"same-origin-allow-popups"},
+      {"key":"Cross-Origin-Embedder-Policy","value":"unsafe-none"},
+      {"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}
+    ]
+  }]
+}

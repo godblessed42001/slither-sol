@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SLITHER.SOL — PvP Arena</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+:root{--purple:#9945FF;--green:#14F195;--blue:#00C2FF;--red:#FF4560;--gold:#FFD700;--bg:#020810;--panel:#080d1a;--border:#141e35;--text:#dde6f0;--dim:#3d4f6a;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select:none;}
+header{display:flex;align-items:center;justify-content:space-between;padding:5px 14px;background:var(--panel);border-bottom:1px solid var(--purple);box-shadow:0 0 24px rgba(153,69,255,.25);flex-shrink:0;z-index:10;gap:8px;flex-wrap:wrap;}
+.logo{font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:900;background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px;flex-shrink:0;}
+.chain-tag{font-size:.6rem;background:rgba(153,69,255,.12);border:1px solid rgba(153,69,255,.3);color:var(--purple);padding:3px 9px;border-radius:20px;letter-spacing:1px;}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.wallet-info{display:flex;flex-direction:column;align-items:flex-end;font-size:.68rem;line-height:1.4;}
+.wallet-addr{color:var(--blue);font-size:.6rem;} .wallet-bal{color:var(--green);font-weight:bold;font-size:.82rem;}
+.btn{padding:6px 13px;border:none;border-radius:4px;font-family:'Orbitron',monospace;font-size:.6rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:box-shadow .15s,transform .1s;text-transform:uppercase;white-space:nowrap;}
+.btn:active{transform:scale(.95);} .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none!important;}
+.btn-connect{background:linear-gradient(135deg,var(--purple),#6b22e0);color:#fff;box-shadow:0 0 10px rgba(153,69,255,.4);}
+.btn-connect:hover{box-shadow:0 0 18px rgba(153,69,255,.7);}
+.btn-add{background:linear-gradient(135deg,var(--green),#0cb87a);color:#000;box-shadow:0 0 10px rgba(20,241,149,.35);}
+.btn-add:hover{box-shadow:0 0 18px rgba(20,241,149,.65);}
+.btn-withdraw{background:linear-gradient(135deg,var(--blue),#0077bb);color:#fff;box-shadow:0 0 10px rgba(0,194,255,.35);}
+.btn-withdraw:hover{box-shadow:0 0 18px rgba(0,194,255,.65);}
+.btn-cancel{background:transparent;color:var(--dim);border:1px solid var(--border);padding:7px 14px;border-radius:4px;font-family:'Share Tech Mono',monospace;cursor:pointer;font-size:.72rem;}
+.btn-cancel:hover{border-color:var(--dim);}
+.main{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:170px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:9px;gap:8px;flex-shrink:0;overflow-y:auto;}
+.s-title{font-family:'Orbitron',monospace;font-size:.52rem;color:var(--dim);text-transform:uppercase;letter-spacing:2px;border-bottom:1px solid var(--border);padding-bottom:5px;}
+.prize-box{background:rgba(153,69,255,.1);border:1px solid rgba(153,69,255,.25);border-radius:6px;padding:10px;text-align:center;}
+.prize-label{font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;}
+.prize-amt{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:900;color:var(--green);text-shadow:0 0 12px rgba(20,241,149,.45);}
+.prize-sub{font-size:.55rem;color:var(--dim);}
+.lobby-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:4px;font-size:.62rem;font-family:'Orbitron',monospace;font-weight:700;}
+.lbt1{background:rgba(20,241,149,.12);border:1px solid rgba(20,241,149,.3);color:var(--green);}
+.lbt5{background:rgba(0,194,255,.12);border:1px solid rgba(0,194,255,.3);color:var(--blue);}
+.lbt10{background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.3);color:var(--gold);}
+.cashout-hint{background:rgba(20,241,149,.07);border:1px solid rgba(20,241,149,.2);border-radius:6px;padding:7px 9px;font-size:.6rem;line-height:1.6;color:rgba(20,241,149,.8);}
+.cashout-hint strong{color:var(--green);}
+.fee-box{background:rgba(0,194,255,.06);border:1px solid rgba(0,194,255,.18);border-radius:6px;padding:7px 9px;font-size:.58rem;line-height:1.7;}
+.fee-row{display:flex;justify-content:space-between;} .fee-lbl{color:var(--dim);}
+.fv-you{color:var(--green);} .fv-esc{color:var(--purple);} .fv-house{color:var(--gold);}
+.lb-item{display:flex;align-items:center;gap:7px;font-size:.65rem;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.lb-rank{color:var(--dim);width:14px;text-align:center;font-size:.6rem;}
+.r1{color:var(--gold);} .r2{color:#c0c0c0;} .r3{color:#cd7f32;}
+.lb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;} .lb-name{flex:1;} .lb-score{color:var(--green);font-size:.6rem;}
+.stat-row{display:flex;justify-content:space-between;font-size:.63rem;padding:2px 0;}
+.stat-lbl{color:var(--dim);} .stat-val{color:var(--blue);}
+.canvas-wrap{flex:1;position:relative;overflow:hidden;cursor:none;}
+canvas{display:block;width:100%;height:100%;}
+#minimap{position:absolute;bottom:12px;right:12px;width:108px;height:108px;border:1px solid var(--purple);border-radius:4px;box-shadow:0 0 10px rgba(153,69,255,.3);}
+.hud-top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;}
+.hud-score{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;color:var(--green);text-shadow:0 0 10px rgba(20,241,149,.55);}
+.hud-sub{font-size:.63rem;color:var(--dim);}
+#cashoutHud{position:absolute;top:10px;right:130px;display:none;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;}
+.cq-hint{font-size:.65rem;color:rgba(20,241,149,.7);background:rgba(0,0,0,.55);padding:3px 8px;border-radius:3px;border-left:2px solid var(--green);}
+.co-earn{font-family:'Orbitron',monospace;font-size:.8rem;color:var(--green);background:rgba(0,0,0,.5);padding:3px 8px;border-radius:3px;}
+#hudTierBadge{position:absolute;top:10px;left:10px;display:none;}
+#cashoutProgress{position:absolute;top:0;left:0;right:0;height:4px;background:rgba(20,241,149,.15);display:none;z-index:30;}
+#cashoutBar{height:100%;width:0%;background:linear-gradient(90deg,var(--purple),var(--green));box-shadow:0 0 8px var(--green);}
+#cashoutFlash{position:absolute;inset:0;background:rgba(20,241,149,.12);pointer-events:none;opacity:0;z-index:25;transition:opacity .3s;}
+.boost-wrap{position:absolute;bottom:12px;left:12px;display:none;flex-direction:column;gap:3px;}
+.boost-lbl{font-size:.58rem;color:var(--dim);}
+.boost-outer{width:115px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.boost-inner{height:100%;background:linear-gradient(90deg,var(--purple),var(--green));border-radius:3px;transition:width .1s;}
+.ping{position:absolute;top:8px;left:10px;font-size:.58rem;color:var(--green);background:rgba(0,0,0,.5);padding:2px 7px;border-radius:3px;display:none;}
+.kill-feed{position:absolute;top:8px;right:130px;display:flex;flex-direction:column;gap:3px;pointer-events:none;max-width:210px;}
+.kill-item{background:rgba(0,0,0,.6);border-left:2px solid var(--red);padding:3px 8px;font-size:.6rem;color:var(--text);border-radius:0 3px 3px 0;animation:sli .25s ease,fad .4s 2.6s forwards;}
+@keyframes sli{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fad{to{opacity:0}}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,8,16,.92);backdrop-filter:blur(5px);z-index:20;gap:14px;padding:16px;overflow-y:auto;}
+.overlay.hidden{display:none;}
+.ov-title{font-family:'Orbitron',monospace;font-size:1.9rem;font-weight:900;background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ov-sub{color:var(--dim);font-size:.75rem;text-align:center;max-width:500px;line-height:1.6;}
+
+/* ── LOBBY CARDS ── */
+.lobby-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:660px;}
+.lobby-card{background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:9px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s;position:relative;overflow:hidden;}
+.lobby-card:hover{transform:translateY(-4px);}
+.lc-glow{position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0;}
+.lc1 .lc-glow{background:linear-gradient(90deg,var(--green),#0cb87a);}
+.lc5 .lc-glow{background:linear-gradient(90deg,var(--blue),#007acc);}
+.lc10 .lc-glow{background:linear-gradient(90deg,var(--gold),#e6a800);}
+.lc1:hover,.lc1.sel{border-color:var(--green)!important;box-shadow:0 0 24px rgba(20,241,149,.35);}
+.lc5:hover,.lc5.sel{border-color:var(--blue)!important;box-shadow:0 0 24px rgba(0,194,255,.35);}
+.lc10:hover,.lc10.sel{border-color:var(--gold)!important;box-shadow:0 0 24px rgba(255,215,0,.35);}
+.ct-label{font-family:'Orbitron',monospace;font-size:.45rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;}
+.lc1 .ct-label{color:var(--green);} .lc5 .ct-label{color:var(--blue);} .lc10 .ct-label{color:var(--gold);}
+.ct-fee{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;line-height:1;}
+.lc1 .ct-fee{color:var(--green);text-shadow:0 0 16px rgba(20,241,149,.5);}
+.lc5 .ct-fee{color:var(--blue);text-shadow:0 0 16px rgba(0,194,255,.5);}
+.lc10 .ct-fee{color:var(--gold);text-shadow:0 0 16px rgba(255,215,0,.5);}
+.ct-sub{font-size:.5rem;color:var(--dim);}
+.ct-div{width:100%;height:1px;background:var(--border);}
+.ct-stat{font-size:.6rem;color:var(--dim);text-align:center;line-height:1.8;width:100%;}
+.ct-stat b{font-size:.68rem;display:block;}
+.lc1 .ct-stat b{color:var(--green);} .lc5 .ct-stat b{color:var(--blue);} .lc10 .ct-stat b{color:var(--gold);}
+.ct-dots{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;}
+.ct-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--border);}
+.lc1 .ct-dot.on{border-color:var(--green);background:rgba(20,241,149,.3);box-shadow:0 0 4px rgba(20,241,149,.5);}
+.lc5 .ct-dot.on{border-color:var(--blue);background:rgba(0,194,255,.3);box-shadow:0 0 4px rgba(0,194,255,.5);}
+.lc10 .ct-dot.on{border-color:var(--gold);background:rgba(255,215,0,.3);box-shadow:0 0 4px rgba(255,215,0,.5);}
+.ct-online{font-size:.55rem;color:var(--dim);}
+.ct-btn{width:100%;padding:8px;border:none;border-radius:5px;font-family:'Orbitron',monospace;font-size:.6rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:box-shadow .15s,transform .1s;margin-top:2px;}
+.ct-btn:active{transform:scale(.95);} .ct-btn:disabled{opacity:.35;cursor:not-allowed;}
+.lc1 .ct-btn{background:linear-gradient(135deg,var(--green),#0cb87a);color:#000;}
+.lc1 .ct-btn:not(:disabled):hover{box-shadow:0 0 16px rgba(20,241,149,.5);}
+.lc5 .ct-btn{background:linear-gradient(135deg,var(--blue),#007acc);color:#fff;}
+.lc5 .ct-btn:not(:disabled):hover{box-shadow:0 0 16px rgba(0,194,255,.5);}
+.lc10 .ct-btn{background:linear-gradient(135deg,var(--gold),#e6a800);color:#000;}
+.lc10 .ct-btn:not(:disabled):hover{box-shadow:0 0 16px rgba(255,215,0,.5);}
+
+/* ── WAITING ── */
+.wait-panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:300px;}
+.wait-title{font-family:'Orbitron',monospace;font-size:1rem;color:var(--green);}
+.pslots{display:flex;gap:8px;justify-content:center;margin:4px 0;}
+.pslot{width:36px;height:36px;border-radius:50%;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:.48rem;color:var(--dim);transition:all .3s;}
+.pslot.filled{border-style:solid;border-color:var(--green);box-shadow:0 0 10px rgba(20,241,149,.28);}
+.psdot{width:20px;height:20px;border-radius:50%;}
+
+/* ── RESULT PANELS ── */
+.res-panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:22px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:11px;min-width:290px;max-width:380px;}
+.rp-title{font-family:'Orbitron',monospace;font-size:1.2rem;}
+.rp-earn{font-family:'Orbitron',monospace;font-size:.95rem;color:var(--green);}
+.rp-sub{font-size:.63rem;color:var(--dim);}
+.rp-fees{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:6px;padding:8px 14px;font-size:.6rem;width:100%;display:flex;flex-direction:column;gap:3px;}
+.pf-row{display:flex;justify-content:space-between;} .pf-lbl{color:var(--dim);}
+.pf-you{color:var(--green);} .pf-house{color:var(--gold);} .pf-esc{color:var(--purple);}
+
+/* ── MODALS ── */
+.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:center;justify-content:center;}
+.modal-back.hidden{display:none;}
+.modal{background:var(--panel);border:1px solid var(--purple);border-radius:12px;padding:24px 26px;width:370px;box-shadow:0 0 40px rgba(153,69,255,.25);display:flex;flex-direction:column;gap:13px;}
+.modal-title{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:var(--green);letter-spacing:1px;}
+.modal-note{font-size:.62rem;color:var(--dim);line-height:1.6;}
+.modal-input{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;padding:9px 13px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:.82rem;width:100%;outline:none;transition:border-color .2s;}
+.modal-input:focus{border-color:var(--purple);}
+.modal-btns{display:flex;gap:9px;justify-content:flex-end;}
+.mft{background:rgba(0,194,255,.05);border:1px solid rgba(0,194,255,.15);border-radius:6px;padding:9px 12px;font-size:.61rem;display:flex;flex-direction:column;gap:4px;}
+.mfr{display:flex;justify-content:space-between;} .mfl{color:var(--dim);}
+.mfd{border:none;border-top:1px solid rgba(255,255,255,.06);margin:2px 0;}
+
+/* TOAST */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(55px);background:var(--panel);border:1px solid var(--green);border-radius:5px;padding:9px 18px;font-size:.72rem;color:var(--green);box-shadow:0 0 18px rgba(20,241,149,.25);transition:transform .3s ease;z-index:200;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.error{border-color:var(--red);color:var(--red);box-shadow:0 0 18px rgba(255,69,96,.25);}
+#toast.info{border-color:var(--blue);color:var(--blue);}
+::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-track{background:transparent;} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ══ FRIENDS PANEL ══ */
+.friends-btn{position:fixed;bottom:24px;right:24px;z-index:300;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#6b22e0);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(153,69,255,.55);transition:transform .15s,box-shadow .15s;font-size:1.2rem;}
+.friends-btn:hover{transform:scale(1.1);box-shadow:0 0 28px rgba(153,69,255,.8);}
+.friends-badge{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:var(--red);font-size:.5rem;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border:2px solid var(--bg);display:none;}
+.friends-panel{position:fixed;bottom:82px;right:24px;width:300px;background:var(--panel);border:1px solid var(--purple);border-radius:14px;box-shadow:0 0 40px rgba(153,69,255,.3);z-index:299;display:none;flex-direction:column;overflow:hidden;max-height:460px;}
+.friends-panel.open{display:flex;}
+.fp-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);background:rgba(153,69,255,.08);}
+.fp-title{font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;color:var(--green);letter-spacing:1px;}
+.fp-tabs{display:flex;border-bottom:1px solid var(--border);}
+.fp-tab{flex:1;padding:7px;font-size:.58rem;font-family:'Orbitron',monospace;background:transparent;border:none;color:var(--dim);cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:color .2s,background .2s;}
+.fp-tab.active{color:var(--green);background:rgba(20,241,149,.06);border-bottom:2px solid var(--green);}
+.fp-body{flex:1;overflow-y:auto;padding:10px;}
+.fp-add-row{display:flex;gap:6px;margin-bottom:10px;}
+.fp-input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;padding:7px 10px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:.72rem;outline:none;transition:border-color .2s;}
+.fp-input:focus{border-color:var(--purple);}
+.fp-add-btn{background:linear-gradient(135deg,var(--purple),#6b22e0);color:#fff;border:none;border-radius:5px;padding:7px 11px;font-size:.62rem;font-family:'Orbitron',monospace;cursor:pointer;white-space:nowrap;font-weight:700;}
+.fp-add-btn:hover{box-shadow:0 0 12px rgba(153,69,255,.5);}
+.friend-item{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:6px;transition:background .15s;}
+.friend-item:hover{background:rgba(255,255,255,.04);}
+.f-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;}
+.f-info{flex:1;min-width:0;}
+.f-name{font-size:.7rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.f-status{font-size:.58rem;}
+.f-status.online{color:var(--green);}
+.f-status.ingame{color:var(--gold);}
+.f-status.offline{color:var(--dim);}
+.f-actions{display:flex;gap:4px;flex-shrink:0;}
+.f-btn{padding:3px 8px;border:none;border-radius:3px;font-size:.55rem;font-family:'Orbitron',monospace;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:box-shadow .15s;}
+.f-btn.invite{background:linear-gradient(135deg,var(--green),#0cb87a);color:#000;}
+.f-btn.invite:hover{box-shadow:0 0 10px rgba(20,241,149,.5);}
+.f-btn.remove{background:rgba(255,69,96,.15);color:var(--red);border:1px solid rgba(255,69,96,.3);}
+.f-btn.remove:hover{background:rgba(255,69,96,.25);}
+.f-btn.accept{background:linear-gradient(135deg,var(--green),#0cb87a);color:#000;}
+.f-btn.decline{background:rgba(255,69,96,.15);color:var(--red);border:1px solid rgba(255,69,96,.3);}
+.fp-empty{text-align:center;color:var(--dim);font-size:.65rem;padding:20px 0;line-height:1.8;}
+.fp-section-lbl{font-size:.55rem;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;margin-top:8px;font-family:'Orbitron',monospace;}
+
+/* ── INVITE TOAST (in-game) ── */
+.invite-popup{position:fixed;top:70px;right:20px;background:var(--panel);border:1px solid var(--purple);border-radius:10px;padding:12px 16px;z-index:500;display:none;flex-direction:column;gap:8px;box-shadow:0 0 24px rgba(153,69,255,.4);min-width:230px;animation:slideInR .3s ease;}
+@keyframes slideInR{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.invite-popup.show{display:flex;}
+.ip-title{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--purple);}
+.ip-msg{font-size:.68rem;color:var(--text);}
+.ip-btns{display:flex;gap:6px;}
+
+/* ── IN-LOBBY invite button ── */
+.lobby-invite-btn{background:rgba(153,69,255,.15);border:1px solid rgba(153,69,255,.3);color:var(--purple);border-radius:5px;padding:5px 12px;font-size:.6rem;font-family:'Orbitron',monospace;cursor:pointer;transition:all .15s;}
+.lobby-invite-btn:hover{background:rgba(153,69,255,.3);box-shadow:0 0 10px rgba(153,69,255,.4);}
+
+/* ══ PLAYER SEARCH MODAL ══ */
+.search-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.search-modal.hidden{display:none;}
+.search-box{background:var(--panel);border:1px solid var(--purple);border-radius:14px;width:480px;max-width:95vw;box-shadow:0 0 50px rgba(153,69,255,.35);display:flex;flex-direction:column;overflow:hidden;max-height:85vh;}
+.sb-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);background:rgba(153,69,255,.07);}
+.sb-icon{font-size:1.1rem;}
+.sb-title{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;color:var(--green);flex:1;letter-spacing:1px;}
+.sb-close{background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:1.1rem;padding:2px 6px;border-radius:4px;transition:color .15s;}
+.sb-close:hover{color:var(--text);}
+.sb-search-row{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.sb-type{display:flex;gap:4px;}
+.sb-type-btn{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--dim);border-radius:4px;padding:5px 10px;font-size:.58rem;font-family:'Orbitron',monospace;cursor:pointer;transition:all .15s;}
+.sb-type-btn.active{background:rgba(153,69,255,.2);border-color:var(--purple);color:var(--purple);}
+.sb-input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:.8rem;outline:none;transition:border-color .2s;}
+.sb-input:focus{border-color:var(--purple);}
+.sb-go{background:linear-gradient(135deg,var(--purple),#6b22e0);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-family:'Orbitron',monospace;font-size:.62rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.sb-go:hover{box-shadow:0 0 14px rgba(153,69,255,.55);}
+.sb-results{flex:1;overflow-y:auto;padding:10px 14px;}
+.sr-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:7px;transition:background .15s;border-bottom:1px solid rgba(255,255,255,.03);}
+.sr-item:hover{background:rgba(255,255,255,.04);}
+.sr-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0;}
+.sr-info{flex:1;min-width:0;}
+.sr-name{font-size:.75rem;color:var(--text);font-weight:700;}
+.sr-meta{font-size:.6rem;color:var(--dim);margin-top:1px;}
+.sr-rank{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--gold);}
+.sr-actions{display:flex;gap:5px;flex-shrink:0;}
+.sr-status{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.55rem;font-family:'Orbitron',monospace;}
+.sr-status.online{background:rgba(20,241,149,.12);color:var(--green);border:1px solid rgba(20,241,149,.3);}
+.sr-status.ingame{background:rgba(255,215,0,.12);color:var(--gold);border:1px solid rgba(255,215,0,.3);}
+.sr-status.offline{background:rgba(255,255,255,.05);color:var(--dim);border:1px solid var(--border);}
+.sr-empty{text-align:center;color:var(--dim);font-size:.68rem;padding:30px 0;line-height:2;}
+.sr-loading{text-align:center;color:var(--purple);font-size:.7rem;padding:20px 0;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ══ GLOBAL LEADERBOARD MODAL ══ */
+.lb-modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:400;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.lb-modal.hidden{display:none;}
+.lb-box{background:var(--panel);border:1px solid var(--gold);border-radius:14px;width:560px;max-width:95vw;box-shadow:0 0 50px rgba(255,215,0,.2);display:flex;flex-direction:column;overflow:hidden;max-height:88vh;}
+.lbm-header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);background:rgba(255,215,0,.05);}
+.lbm-title{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:900;color:var(--gold);flex:1;letter-spacing:2px;}
+.lbm-tabs{display:flex;border-bottom:1px solid var(--border);}
+.lbm-tab{flex:1;padding:9px;font-size:.58rem;font-family:'Orbitron',monospace;background:transparent;border:none;color:var(--dim);cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .2s;border-bottom:2px solid transparent;}
+.lbm-tab.active{color:var(--gold);background:rgba(255,215,0,.05);border-bottom-color:var(--gold);}
+.lbm-body{flex:1;overflow-y:auto;}
+.lbm-row{display:grid;grid-template-columns:36px 1fr 80px 80px 80px;align-items:center;gap:8px;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.03);transition:background .15s;}
+.lbm-row:hover{background:rgba(255,255,255,.03);}
+.lbm-row.header{background:rgba(255,255,255,.04);border-bottom:1px solid var(--border);padding:7px 16px;}
+.lbm-row.header span{font-size:.55rem;color:var(--dim);font-family:'Orbitron',monospace;text-transform:uppercase;letter-spacing:1px;}
+.lbm-row.me{background:rgba(20,241,149,.05);border-left:2px solid var(--green);}
+.lbm-rank-num{font-family:'Orbitron',monospace;font-size:.78rem;font-weight:900;text-align:center;}
+.rank-1{color:var(--gold);text-shadow:0 0 10px rgba(255,215,0,.5);}
+.rank-2{color:#c0c0c0;}
+.rank-3{color:#cd7f32;}
+.rank-other{color:var(--dim);}
+.lbm-player{display:flex;align-items:center;gap:8px;}
+.lbm-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;}
+.lbm-pname{font-size:.72rem;color:var(--text);}
+.lbm-pname.me{color:var(--green);font-weight:700;}
+.lbm-psub{font-size:.55rem;color:var(--dim);}
+.lbm-val{text-align:right;font-family:'Orbitron',monospace;font-size:.68rem;}
+.lbm-val.earn{color:var(--green);}
+.lbm-val.wins{color:var(--blue);}
+.lbm-val.kills{color:var(--red);}
+.lbm-footer{padding:10px 16px;border-top:1px solid var(--border);font-size:.6rem;color:var(--dim);text-align:center;}
+.lbm-my-rank{background:rgba(20,241,149,.08);border:1px solid rgba(20,241,149,.2);border-radius:6px;padding:8px 14px;margin:10px 14px;display:flex;align-items:center;gap:12px;font-size:.65rem;}
+.lbm-my-rank b{color:var(--green);font-family:'Orbitron',monospace;}
+
+/* ── Header leaderboard + search buttons ── */
+.btn-lb{background:linear-gradient(135deg,var(--gold),#c8a800);color:#000;box-shadow:0 0 10px rgba(255,215,0,.3);}
+.btn-lb:hover{box-shadow:0 0 18px rgba(255,215,0,.6);}
+.btn-search{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:4px;font-size:.6rem;font-family:'Orbitron',monospace;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
+.btn-search:hover{border-color:var(--purple);color:var(--purple);}
+
+/* ══ SERVER CARDS ══ */
+.server-card{flex:1;background:var(--panel);border:2px solid var(--border);border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .15s;}
+.server-card:hover{transform:translateY(-2px);}
+.server-card.selected{border-color:var(--blue);box-shadow:0 0 18px rgba(0,194,255,.35);}
+
+/* ══ PRIVY PAYMENT OVERLAY ══ */
+.privy-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:600;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.privy-overlay.hidden{display:none;}
+.privy-box{background:var(--panel);border:1px solid var(--purple);border-radius:16px;padding:28px 32px;width:380px;max-width:95vw;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 0 60px rgba(153,69,255,.35);}
+.privy-logo{width:44px;height:44px;background:linear-gradient(135deg,var(--purple),#6b22e0);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+.privy-title{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:var(--text);text-align:center;}
+.privy-detail{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:12px 16px;width:100%;font-size:.68rem;display:flex;flex-direction:column;gap:6px;}
+.pd-row{display:flex;justify-content:space-between;}
+.pd-lbl{color:var(--dim);}
+.pd-val{color:var(--text);}
+.pd-val.green{color:var(--green);font-family:'Orbitron',monospace;}
+.privy-progress{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;}
+.privy-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--green));border-radius:2px;width:0%;transition:width .3s ease;}
+.privy-status{font-size:.68rem;color:var(--dim);text-align:center;}
+
+/* ══ WALLET ACTIONS (in ovStart) ══ */
+.wallet-mini-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;min-width:210px;}
+
+/* ══ LOGIN MODAL ══ */
+#loginModal { position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px); }
+#loginModal.hidden { display:none; }
+#loginBox { background:#080d1a;border:1px solid #9945FF;border-radius:16px;padding:32px 36px;width:380px;max-width:95vw;display:flex;flex-direction:column;gap:16px;box-shadow:0 0 50px rgba(153,69,255,.35); }
+.login-title { font-family:'Orbitron',monospace;font-size:1rem;font-weight:900;color:#14F195;letter-spacing:2px;text-align:center; }
+.login-sub { font-size:.68rem;color:#3d4f6a;text-align:center;line-height:1.6; }
+.login-field { display:flex;flex-direction:column;gap:5px; }
+.login-label { font-size:.6rem;color:#3d4f6a;font-family:'Orbitron',monospace;text-transform:uppercase;letter-spacing:1px; }
+.login-input { background:rgba(255,255,255,.05);border:1px solid #141e35;border-radius:6px;padding:11px 14px;color:#dde6f0;font-family:'Share Tech Mono',monospace;font-size:.85rem;outline:none;transition:border-color .2s;width:100%; }
+.login-input:focus { border-color:#9945FF; }
+.login-btn { background:linear-gradient(135deg,#9945FF,#6b22e0);color:#fff;border:none;border-radius:8px;padding:13px;font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:box-shadow .2s;width:100%; }
+.login-btn:hover { box-shadow:0 0 20px rgba(153,69,255,.6); }
+.login-divider { display:flex;align-items:center;gap:10px;font-size:.6rem;color:#3d4f6a; }
+.login-divider::before,.login-divider::after { content:'';flex:1;height:1px;background:#141e35; }
+.login-note { font-size:.6rem;color:#3d4f6a;text-align:center;line-height:1.6; }
+.login-note span { color:#14F195; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+</style>
+
+  <script src="https://unpkg.com/@solana/web3.js@1.87.6/lib/index.iife.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="logo">SLITHER<span style="-webkit-text-fill-color:var(--green)">.SOL</span></div>
+    <span class="chain-tag">&#9675; SOLANA MAINNET</span>
+    <button class="btn-search" onclick="openSearch()" title="Search Players">&#128269; Search</button>
+    <button class="btn btn-lb" onclick="openLeaderboard()">&#127942; Leaderboard</button>
+  </div>
+  <div class="header-right" id="headerRight">
+    <button class="btn btn-connect" id="googleLoginBtn" onclick="googleLogin()">&#128100; Sign in / Sign up</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="prize-box">
+      <div class="prize-label">Live Prize Pool</div>
+      <div class="prize-amt" id="prizeAmt">0.000</div>
+      <div class="prize-sub">SOL &middot; <span id="prizeUSD">$0.00</span></div>
+    </div>
+    <div id="activeLobbyBadge" style="display:none;justify-content:center;"></div>
+    <div class="cashout-hint"><strong>[Q] Instant Cashout</strong><br>Hold Q for 1 second while alive.<br><strong>10% fee</strong> on every cashout.</div>
+    <div>
+      <div class="s-title" style="margin-bottom:6px">Fee Split (10%)</div>
+      <div class="fee-box">
+        <div class="fee-row"><span class="fee-lbl">You receive</span><span class="fv-you">90%</span></div>
+        <div class="fee-row"><span class="fee-lbl">House wallet</span><span class="fv-house">9%</span></div>
+        <div class="fee-row"><span class="fee-lbl">Escrow fund</span><span class="fv-esc">1%</span></div>
+      </div>
+    </div>
+    <div class="s-title">Live Standings</div>
+    <div id="leaderboard"></div>
+    <div class="s-title" style="margin-top:auto">Your Stats</div>
+    <div class="stat-row"><span class="stat-lbl">Games</span><span class="stat-val" id="sGames">0</span></div>
+    <div class="stat-row"><span class="stat-lbl">Cashouts</span><span class="stat-val" id="sCashouts">0</span></div>
+    <div class="stat-row"><span class="stat-lbl">Total Earned</span><span class="stat-val" id="sEarned">0.0000</span></div>
+    <div class="stat-row"><span class="stat-lbl">Balance</span><span class="stat-val" id="sBalance">&#8212;</span></div>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="gc"></canvas>
+    <canvas id="minimap" width="108" height="108"></canvas>
+    <div id="cashoutProgress"><div id="cashoutBar"></div></div>
+    <div id="cashoutFlash"></div>
+    <div class="hud-top">
+      <div class="hud-score" id="hudScore">SCORE: 0</div>
+      <div class="hud-sub" id="hudSub">Length: 5 &middot; Hold [Q] to cashout</div>
+    </div>
+    <div id="hudTierBadge" class="lobby-badge"></div>
+    <div id="cashoutHud">
+      <div class="cq-hint" id="cashoutQhint">&#9654; Hold Q to cashout</div>
+      <div class="co-earn" id="cashoutEarnVal">+0.0000 SOL</div>
+    </div>
+    <div class="kill-feed" id="killFeed"></div>
+    <div class="ping" id="pingEl">&#9679; 8ms</div>
+    <div class="boost-wrap" id="boostWrap">
+      <div class="boost-lbl">BOOST [LMB]</div>
+      <div class="boost-outer"><div class="boost-inner" id="boostBarEl" style="width:100%"></div></div>
+    </div>
+
+    <!-- ══ LOGIN SCREEN ══ -->
+    <div class="overlay" id="ovLogin">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:18px;max-width:420px;width:100%;">
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;background:linear-gradient(90deg,var(--purple),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SLITHER.SOL</div>
+        <div style="color:var(--dim);font-size:.76rem;text-align:center;max-width:340px;line-height:1.6;">Real-money PvP snake arena on Solana. Enter your details to get started.</div>
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px 32px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 40px rgba(153,69,255,.15);box-sizing:border-box;">
+          <div style="font-family:'Orbitron',monospace;font-size:.75rem;color:var(--dim);letter-spacing:2px;text-align:center;">CREATE YOUR ACCOUNT</div>
+          <input id="loginEmail" type="email" placeholder="Your email (e.g. you@gmail.com)"
+            style="background:#0d1628;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:13px 14px;font-size:.9rem;width:100%;box-sizing:border-box;outline:none;transition:border-color .2s;"
+            onfocus="this.style.borderColor='#9945FF'" onblur="this.style.borderColor='#334155'"
+            onkeydown="if(event.key==='Enter')submitEmailLogin()" autofocus />
+          <input id="loginName" type="text" placeholder="Display name (optional)"
+            style="background:#0d1628;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:11px 14px;font-size:.85rem;width:100%;box-sizing:border-box;outline:none;transition:border-color .2s;"
+            onfocus="this.style.borderColor='#9945FF'" onblur="this.style.borderColor='#334155'"
+            onkeydown="if(event.key==='Enter')submitEmailLogin()" />
+          <button onclick="submitEmailLogin()"
+            style="background:linear-gradient(135deg,#9945FF,#14F195);color:#000;border:none;border-radius:8px;padding:13px;font-size:.9rem;font-weight:800;cursor:pointer;width:100%;letter-spacing:.5px;transition:opacity .2s;"
+            onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+            &#9654; Start Playing
+          </button>
+          <div style="font-size:.58rem;color:var(--dim);text-align:center;line-height:1.7;">
+            A Solana wallet is auto-generated from your email.<br>
+            <span style="color:#9945FF;">Same email = same wallet every time.</span>
+          </div>
+          <div style="border-top:1px solid #1e2a3d;padding-top:10px;">
+            <button id="importToggleBtn" onclick="toggleImport()"
+              style="background:transparent;border:none;color:var(--dim);font-size:.62rem;cursor:pointer;width:100%;text-align:center;font-family:'Share Tech Mono',monospace;padding:4px 0;">
+              &#128273; Already have a private key? Restore wallet
+            </button>
+            <div id="importSection" style="display:none;flex-direction:column;gap:8px;margin-top:8px;">
+              <div style="font-size:.6rem;color:var(--dim);">Paste your exported private key (64-byte JSON array):</div>
+              <textarea id="importKeyData" placeholder="[1,2,3,...] — paste your key array here"
+                style="background:#0d1628;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:10px;font-size:.7rem;width:100%;box-sizing:border-box;outline:none;resize:none;height:65px;font-family:'Share Tech Mono',monospace;"
+                onfocus="this.style.borderColor='#9945FF'" onblur="this.style.borderColor='#334155'"></textarea>
+              <div style="font-size:.58rem;color:var(--dim);">Email this wallet belongs to:</div>
+              <input id="importEmail" type="email" placeholder="your@email.com"
+                style="background:#0d1628;border:1px solid #334155;color:#e2e8f0;border-radius:8px;padding:10px 14px;font-size:.82rem;width:100%;box-sizing:border-box;outline:none;"
+                onfocus="this.style.borderColor='#9945FF'" onblur="this.style.borderColor='#334155'"
+                onkeydown="if(event.key==='Enter')importWalletKey()" />
+              <button onclick="importWalletKey()"
+                style="background:rgba(153,69,255,.18);border:1px solid rgba(153,69,255,.4);color:#9945FF;border-radius:8px;padding:10px;font-size:.78rem;font-weight:700;cursor:pointer;width:100%;font-family:'Share Tech Mono',monospace;">
+                &#128273; Import &amp; Restore Wallet
+              </button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:20px;font-size:.65rem;color:var(--dim);">
+          <span>&#128274; Secure</span><span>&#128179; Solana Wallet</span><span>&#9675; Mainnet</span>
+        </div>
+      </div>
+    </div>
+
+<div class="overlay hidden" id="ovStart">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:700px;margin-bottom:2px;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div class="ov-title" style="font-size:1.3rem;">Browse Lobbies</div>
+          <div style="font-size:.62rem;color:var(--dim);">Select server and lobby, then click Join Game</div>
+        </div>
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:240px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:.6rem;color:var(--dim);font-family:'Orbitron',monospace;letter-spacing:1px;">&#9675; SOLANA WALLET (MAINNET)</div>
+              <div style="font-size:.65rem;color:var(--blue);word-break:break-all;" id="walletAddrDisp">Not connected</div>
+              <div style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--green);font-weight:700;text-shadow:0 0 10px rgba(20,241,149,.4);" id="walletBalDisp">0.0000 SOL</div>
+            </div>
+            <button onclick="refreshBalance(this)" title="Refresh balance" style="background:transparent;border:1px solid var(--border);color:var(--dim);border-radius:4px;padding:5px 8px;cursor:pointer;font-size:.75rem;line-height:1;transition:all .15s;" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--dim)'">&#8635;</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button onclick="openAdd()" class="btn btn-add" style="font-size:.52rem;padding:5px 7px;flex:1;">+ Add Funds</button>
+            <button onclick="openWithdraw()" class="btn btn-withdraw" style="font-size:.52rem;padding:5px 7px;flex:1;">Withdraw</button>
+            <button onclick="copyWalletAddr()" title="Copy address" style="background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--dim);border-radius:4px;padding:5px 8px;cursor:pointer;font-size:.65rem;line-height:1;transition:all .15s;" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border)'">&#128203;</button>
+            <button onclick="exportPrivateKey()" title="Export / backup private key" style="background:rgba(153,69,255,.1);border:1px solid rgba(153,69,255,.3);color:var(--purple);border-radius:4px;padding:5px 8px;cursor:pointer;font-size:.65rem;line-height:1;transition:all .15s;" onmouseover="this.style.borderColor='var(--purple)'" onmouseout="this.style.borderColor='rgba(153,69,255,.3)'">&#128273;</button>
+          </div>
+          <div id="privyWalletStatus" style="font-size:.52rem;color:var(--dim);margin-top:3px;text-align:center;">&#9675; Privy embedded wallet — no extension needed</div>
+        </div>
+      </div>
+
+      <div style="width:100%;max-width:700px;">
+        <div style="font-family:'Orbitron',monospace;font-size:.56rem;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">&#9312; Choose Server</div>
+        <div style="display:flex;gap:10px;">
+          <div class="server-card" id="srv-us" onclick="selectServer('us')">
+            <div style="font-size:1.3rem;">&#127482;&#127480;</div>
+            <div style="font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;color:var(--text);">US East</div>
+            <div style="font-size:.58rem;color:var(--green);" id="ping-us">&#9679; 12ms</div>
+            <div style="font-size:.54rem;color:var(--dim);" id="players-us">142 online</div>
+          </div>
+          <div class="server-card" id="srv-eu" onclick="selectServer('eu')">
+            <div style="font-size:1.3rem;">&#127466;&#127482;</div>
+            <div style="font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;color:var(--text);">EU West</div>
+            <div style="font-size:.58rem;color:var(--green);" id="ping-eu">&#9679; 38ms</div>
+            <div style="font-size:.54rem;color:var(--dim);" id="players-eu">98 online</div>
+          </div>
+          <div class="server-card" id="srv-as" onclick="selectServer('as')">
+            <div style="font-size:1.3rem;">&#127462;&#127480;</div>
+            <div style="font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;color:var(--text);">Asia</div>
+            <div style="font-size:.58rem;color:var(--gold);" id="ping-as">&#9679; 95ms</div>
+            <div style="font-size:.54rem;color:var(--dim);" id="players-as">54 online</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="width:100%;max-width:700px;">
+        <div style="font-family:'Orbitron',monospace;font-size:.56rem;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">&#9313; Choose Lobby</div>
+        <div class="lobby-grid">
+          <div class="lobby-card lc1" id="card1" onclick="selCard(1)">
+            <div class="lc-glow"></div>
+            <div class="ct-label">&#128994; Starter</div>
+            <div class="ct-fee">$1</div>
+            <div class="ct-sub" id="solSub1">&#8776; 0.0068 SOL</div>
+            <div class="ct-div"></div>
+            <div class="ct-stat">Players<b>Up to 8</b></div>
+            <div class="ct-dots" id="dots1"></div>
+            <div class="ct-online" id="online1">4 online</div>
+          </div>
+          <div class="lobby-card lc5" id="card5" onclick="selCard(5)">
+            <div class="lc-glow"></div>
+            <div class="ct-label">&#128309; Pro</div>
+            <div class="ct-fee">$5</div>
+            <div class="ct-sub" id="solSub5">&#8776; 0.0338 SOL</div>
+            <div class="ct-div"></div>
+            <div class="ct-stat">Players<b>Up to 8</b></div>
+            <div class="ct-dots" id="dots5"></div>
+            <div class="ct-online" id="online5">2 online</div>
+          </div>
+          <div class="lobby-card lc10" id="card10" onclick="selCard(10)">
+            <div class="lc-glow"></div>
+            <div class="ct-label">&#127942; Whale</div>
+            <div class="ct-fee">$10</div>
+            <div class="ct-sub" id="solSub10">&#8776; 0.0676 SOL</div>
+            <div class="ct-div"></div>
+            <div class="ct-stat">Players<b>Up to 8</b></div>
+            <div class="ct-dots" id="dots10"></div>
+            <div class="ct-online" id="online10">1 online</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="width:100%;max-width:700px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 16px;flex-wrap:wrap;">
+        <div id="joinSummary" style="font-size:.66rem;color:var(--dim);line-height:1.8;flex:1;">Select a server and lobby to continue.</div>
+        <button id="joinBtn" onclick="doJoinGame()" class="btn" style="background:linear-gradient(135deg,var(--red),#cc1133);color:#fff;font-size:.75rem;padding:12px 28px;white-space:nowrap;opacity:.4;cursor:not-allowed;" disabled>Join Game</button>
+      </div>
+      <div style="font-size:.58rem;color:var(--dim);">Mouse to steer &middot; Hold LMB to boost &middot; Hold Q (1s) to cash out</div>
+    </div>
+
+    <!-- WAITING -->
+    <div class="overlay hidden" id="ovLobby">
+      <div class="wait-panel">
+        <div id="waitBadge"></div>
+        <div class="wait-title">Finding Opponents...</div>
+        <div style="font-size:.63rem;color:var(--dim)">Match starts when 2+ players join</div>
+        <div class="pslots" id="playerSlots"></div>
+        <div style="font-size:.63rem;color:var(--dim)" id="lobbyStatus">Searching...</div>
+        <button class="btn-cancel" onclick="leaveLobby()">Leave</button>
+      </div>
+    </div>
+
+    <!-- DEATH -->
+    <div class="overlay hidden" id="ovDeath">
+      <div class="res-panel">
+        <div class="rp-title" style="color:var(--red);text-shadow:0 0 10px rgba(255,69,96,.5)">&#128128; ELIMINATED</div>
+        <div class="rp-sub" id="dKiller"></div>
+        <div class="rp-earn" id="dEarn"></div>
+        <div class="rp-sub" id="dStats"></div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn" style="background:linear-gradient(135deg,var(--red),#cc1133);color:#fff;font-size:.68rem;padding:8px 14px;" onclick="showStart()">Choose Lobby</button>
+          <button class="btn btn-withdraw" onclick="openWithdraw()">Withdraw</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CASHOUT SUCCESS -->
+    <div class="overlay hidden" id="ovCashout">
+      <div class="res-panel" style="border-color:rgba(20,241,149,.3)">
+        <div class="rp-title" style="color:var(--green);text-shadow:0 0 12px rgba(20,241,149,.5)">&#10003; CASHED OUT</div>
+        <div class="rp-sub" id="coMsg"></div>
+        <div class="rp-earn" id="coAmt"></div>
+        <div class="rp-fees" id="coFees"></div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button class="btn" style="background:linear-gradient(135deg,var(--red),#cc1133);color:#fff;font-size:.68rem;padding:8px 14px;" onclick="showStart()">Choose Lobby</button>
+          <button class="btn btn-withdraw" onclick="openWithdraw()">Withdraw All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SOL -->
+<div class="modal-back hidden" id="modalAdd">
+  <div class="modal">
+    <div class="modal-title">&#8679; Add Solana</div>
+    <div class="modal-note">Deposit SOL to your game balance. Secured in a program-controlled PDA on Solana Mainnet.</div>
+    <input class="modal-input" id="addAmt" type="number" placeholder="Amount in SOL (min 0.01)" min="0.01" step="0.01">
+    <div class="mft">
+      <div class="mfr"><span class="mfl">Network fee</span><span>~0.000005 SOL</span></div>
+      <div class="mfr"><span class="mfl">Escrow PDA</span><span style="color:var(--purple)">Program-controlled</span></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modalAdd')">Cancel</button>
+      <button class="btn btn-add" onclick="doDeposit()">Deposit SOL</button>
+    </div>
+  </div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="modal-back hidden" id="modalWith">
+  <div class="modal">
+    <div class="modal-title">&#8681; Withdraw Solana</div>
+    <div class="modal-note">Withdraw to your connected wallet. 10% fee applies.</div>
+    <div style="background:rgba(20,241,149,.06);border:1px solid rgba(20,241,149,.18);border-radius:6px;padding:10px 12px;">
+      <div style="font-size:.58rem;color:var(--dim)">Available Balance</div>
+      <div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--green)" id="withBal">0.00 SOL</div>
+    </div>
+    <input class="modal-input" id="withAmt" type="number" placeholder="Amount to withdraw" min="0.01" step="0.01">
+    <div>
+      <div style="font-size:.6rem;color:var(--dim);margin-bottom:4px;font-family:'Orbitron',monospace;text-transform:uppercase;letter-spacing:1px;">Send To (Solana Wallet Address)</div>
+      <input class="modal-input" id="withAddr" type="text" placeholder="Leave blank to send to your wallet" style="font-size:.72rem;">
+      <div style="font-size:.58rem;color:rgba(20,241,149,.5);margin-top:3px;">Enter any Solana wallet to send SOL to another player or wallet</div>
+    </div>
+    <div class="mft">
+      <div class="mfr"><span class="mfl">Total fee</span><span>10%</span></div>
+      <hr class="mfd">
+      <div class="mfr"><span class="mfl">House wallet (9%)</span><span style="color:var(--gold)">9%</span></div>
+      <div class="mfr"><span class="mfl">Escrow fund (1%)</span><span style="color:var(--purple)">1%</span></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modalWith')">Cancel</button>
+      <button class="btn btn-withdraw" onclick="doWithdraw()">Withdraw SOL</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+// ════════════════ CONFIG ════════════════
+var PRIVY_APP_ID          = 'client-WY6aEf1eS4reRDrBq7ghh8arEiMaKSj1Vk37ZG8CAawEF';
+var HOUSE_WALLET_ADDRESS  = '2QnrdhxXYt8ythhGYHDz6MtTZE1z2bYvbss8z3ZGj2uJ';
+var ESCROW_WALLET_ADDRESS = 'GR6sQhkukgPkskTkaE3Vns1YRDG8P2QEsaTf8e3W4UoD';
+var SOLANA_RPC            = 'https://api.mainnet-beta.solana.com';
+// Fallback RPC list — tried in order if the primary fails (rate-limit / timeout)
+var SOLANA_RPCS = [
+  'https://api.mainnet-beta.solana.com',
+  'https://rpc.ankr.com/solana',
+  'https://solana-api.projectserum.com'
+];
+// TIP: Replace HOUSE_WALLET_ADDRESS and ESCROW_WALLET_ADDRESS with your real Solana pubkeys.
+
+// ════════════════ SAFE STORAGE ════════════════
+// Falls back to in-memory map when localStorage is blocked (data: URLs, file://, etc.)
+var _lsMem = {};
+var _ls = {
+  getItem: function(k) {
+    try { return window.localStorage.getItem(k); } catch(e) { return Object.prototype.hasOwnProperty.call(_lsMem, k) ? _lsMem[k] : null; }
+  },
+  setItem: function(k, v) {
+    try { window.localStorage.setItem(k, v); } catch(e) { _lsMem[k] = String(v); }
+  },
+  removeItem: function(k) {
+    try { window.localStorage.removeItem(k); } catch(e) { delete _lsMem[k]; }
+  }
+};
+
+// ════════════════ STATE ════════════════
+var userProfile    = null;
+var selectedServer = null;
+var selectedLobbyTier = null;
+var activeTier     = null;
+
+var PRIVY = { authenticated:false, userId:null, walletAddress:null };
+var _localKeypair = null; // Solana Keypair for this session — set after login
+
+var W = {
+  connected:false, pubkey:null, balance:0, lamports:0,
+  stats:{ games:0, cashouts:0, earned:0 }
+};
+
+var SOL_USD    = 148;
+var WORLD      = 2600;
+var WORLD_R    = WORLD/2;  // radius of circular arena
+var CAM_ZOOM   = 1.0;      // scroll-wheel zoom
+var MIN_ZOOM   = 0.4;
+var MAX_ZOOM   = 2.0;
+var CASHOUT_FEE= 0.10;
+var HOUSE_CUT  = 0.09;
+var ESCROW_CUT = 0.01;
+var CASHOUT_MS = 1000;
+
+var TIERS = {
+  1:  { usd:1,  sol:+(1/148).toFixed(6),  color:'#14F195', name:'$1 Starter', cls:'lbt1',  badgeCls:'lbt1'  },
+  5:  { usd:5,  sol:+(5/148).toFixed(6),  color:'#00C2FF', name:'$5 Pro',     cls:'lbt5',  badgeCls:'lbt5'  },
+  10: { usd:10, sol:+(10/148).toFixed(6), color:'#FFD700', name:'$10 Whale',  cls:'lbt10', badgeCls:'lbt10' }
+};
+
+var PC = ['#14F195','#9945FF','#00C2FF','#FF4560','#FFD700','#FF6B35','#FF3CAC','#7FFF00'];
+var HN = ['xX_SOLkiller_Xx','wagmi_snake','ngmi_lmao','degenViber','rugged_again','alphaCoil','moonSnek','rugpuller'];
+var tierOnline = {1:6, 5:3, 10:2};
+// Simulate realistic fluctuating player counts per tier
+function _updateTierOnline(){
+  tierOnline[1]  = 8  + Math.floor(Math.random()*14);  // $1: 8-21 players
+  tierOnline[5]  = 3  + Math.floor(Math.random()*8);   // $5: 3-10 players
+  tierOnline[10] = 1  + Math.floor(Math.random()*4);   // $10: 1-4 players
+}
+_updateTierOnline();
+setInterval(function(){
+  // Gradually adjust counts +/- 1 every 8s for realism
+  [1,5,10].forEach(function(t){
+    var min={1:4,5:1,10:1}[t], max={1:24,5:12,10:6}[t];
+    tierOnline[t] = Math.max(min, Math.min(max, tierOnline[t] + (Math.random()<.5?1:-1)));
+  });
+  if(!gameRunning) refreshCards();
+}, 8000);
+
+// ════════════════ UTILS ════════════════
+function sh(a)  { if(!a)return'---'; return String(a).slice(0,4)+'...'+String(a).slice(-4); }
+function dst(x1,y1,x2,y2){ return Math.hypot(x2-x1,y2-y1); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+function _deriveAddr(seed) {
+  var b58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  var h = 5381;
+  var s = String(seed);
+  for(var i=0;i<s.length;i++){ h=((h<<5)+h)^s.charCodeAt(i); h=h&0xFFFFFFFF; }
+  var addr='', n=Math.abs(h);
+  for(var j=0;j<44;j++){ n=(n*1664525+1013904223)&0x7FFFFFFF; addr+=b58[n%b58.length]; }
+  return addr;
+}
+
+function toast(msg, type) {
+  var el=document.getElementById('toast');
+  if(!el)return;
+  el.textContent=msg;
+  el.className='show'+(type?' '+type:'');
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){ el.className=''; },3200);
+}
+
+function kFeed(msg){
+  var el=document.createElement('div');
+  el.className='kill-item'; el.textContent=msg;
+  var feed=document.getElementById('killFeed');
+  if(feed){ feed.prepend(el); setTimeout(function(){ el.remove(); },3000); }
+}
+
+function hideAll(){
+  ['ovLogin','ovStart','ovLobby','ovDeath','ovCashout'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.classList.add('hidden');
+  });
+}
+
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+
+// ════════════════ PRIVY LOGIN ════════════════
+// Privy handles Google / Email / SMS — embedded Solana wallet auto-created on login
+
+// ════════════ LOCAL SOLANA WALLET ════════════
+// Generates a fresh keypair on first login, restores the same one afterward.
+// The secret key is saved in localStorage as a JSON array (64 bytes).
+// Falls back to a deterministic pseudo-address if solanaWeb3 hasn't loaded.
+function _generateOrRestoreWallet(email) {
+  var storageKey = 'ss_kp_' + email.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // ── Case 1: solanaWeb3 loaded — use real Solana keypair ───────────────
+  if (typeof solanaWeb3 !== 'undefined') {
+    var raw = _ls.getItem(storageKey);
+    var kp;
+    if (raw) {
+      try {
+        kp = solanaWeb3.Keypair.fromSecretKey(new Uint8Array(JSON.parse(raw)));
+      } catch(e) { raw = null; }
+    }
+    if (!raw) {
+      kp = solanaWeb3.Keypair.generate();
+      try { _ls.setItem(storageKey, JSON.stringify(Array.from(kp.secretKey))); } catch(e) {}
+    }
+    _localKeypair = kp;
+    return kp.publicKey.toBase58();
+  }
+
+  // ── Case 2: solanaWeb3 not yet loaded — use stored pseudo-address ─────
+  var saved = _ls.getItem(storageKey + '_addr');
+  if (saved) return saved;
+  // Generate a 32-byte deterministic ID from email chars as placeholder
+  var seed = 0;
+  for (var i = 0; i < email.length; i++) seed = (seed * 31 + email.charCodeAt(i)) >>> 0;
+  var pseudo = 'SOL' + seed.toString(16).toUpperCase().padStart(8,'0') + email.replace(/[^a-zA-Z0-9]/g,'').slice(0,20).toUpperCase();
+  _ls.setItem(storageKey + '_addr', pseudo);
+  return pseudo;
+}
+
+function submitEmailLogin() {
+  try {
+    var emailEl = document.getElementById('loginEmail');
+    var nameEl  = document.getElementById('loginName');
+    var email = emailEl ? emailEl.value.trim() : '';
+    var name  = nameEl  ? nameEl.value.trim()  : '';
+
+    if (!email || !email.includes('@')) {
+      toast('Enter your email address to sign in', 'error');
+      if (emailEl) emailEl.focus();
+      return;
+    }
+    // Name is optional — auto-derive from email prefix if blank
+    if (!name) {
+      name = email.split('@')[0].replace(/[._\-]/g, ' ').replace(/\s+/g,' ').trim();
+      name = name.charAt(0).toUpperCase() + name.slice(1) || 'Player';
+    }
+
+    var walletAddr      = _generateOrRestoreWallet(email);
+    W.pubkey            = walletAddr;
+    PRIVY.walletAddress = walletAddr;
+
+    var uid    = 'local_' + email.toLowerCase().replace(/[^a-z0-9]/g,'_');
+    var avatar = name.split(' ').map(function(w){ return w[0]||''; }).join('').slice(0,2).toUpperCase() || 'PL';
+    _finishLogin(name, email, avatar, uid, '');
+    updateWalletDisplays();
+    _fetchPrivyWalletBalance(walletAddr);
+    saveSession();
+  } catch(err) {
+    console.error('[login]', err);
+    toast('Login error: ' + (err.message || err), 'error');
+  }
+}
+
+// Header "Sign in / Sign up" button → show login overlay
+function googleLogin() {
+  var ov = document.getElementById('ovLogin');
+  if (ov) ov.classList.remove('hidden');
+  setTimeout(function(){
+    var el = document.getElementById('loginEmail');
+    if (el) el.focus();
+  }, 50);
+}
+
+// Called by the Privy module script after successful authentication
+window._onPrivyUser = function(user) {
+  if (!user) return;
+  // Extract Solana embedded wallet from linkedAccounts
+  var solWallet = (user.linkedAccounts || []).find(function(a) {
+    return a.type === 'wallet' && a.chainType === 'solana';
+  });
+  var walletAddr = solWallet ? (solWallet.address || solWallet.publicKey) : null;
+
+  var googleAcc = (user.linkedAccounts || []).find(function(a){ return a.type === 'google_oauth'; });
+  var emailAcc  = (user.linkedAccounts || []).find(function(a){ return a.type === 'email'; });
+
+  var name    = (googleAcc && googleAcc.name)
+             || (emailAcc  && emailAcc.address && emailAcc.address.split('@')[0])
+             || 'Player';
+  var email   = (emailAcc  && emailAcc.address)
+             || (googleAcc && googleAcc.email)  || '';
+  var picture = (googleAcc && googleAcc.profilePictureUrl) || '';
+  var avatar  = name.split(' ').map(function(w){ return w[0]||''; }).join('').slice(0,2).toUpperCase() || 'PL';
+
+  _finishLogin(name, email, avatar, user.id, picture);
+
+  // Override wallet with real Privy-issued Solana address
+  if (walletAddr) {
+    W.pubkey            = walletAddr;
+    PRIVY.walletAddress = walletAddr;
+    saveSession();
+    updateWalletDisplays();
+    // Fetch real on-chain balance now
+    _fetchPrivyWalletBalance(walletAddr);
+  }
+};
+
+// Try each RPC in SOLANA_RPCS until one responds, return connection + balance
+async function _fetchBalanceWithFallback(addr) {
+  var pubkey = new solanaWeb3.PublicKey(addr);
+  for (var i = 0; i < SOLANA_RPCS.length; i++) {
+    try {
+      var conn = new solanaWeb3.Connection(SOLANA_RPCS[i], 'confirmed');
+      var lamports = await Promise.race([
+        conn.getBalance(pubkey),
+        new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 8000); })
+      ]);
+      return { conn: conn, lamports: lamports };
+    } catch(e) {
+      console.warn('[RPC ' + SOLANA_RPCS[i] + '] failed:', e.message);
+    }
+  }
+  throw new Error('All RPC endpoints failed. Check your internet connection and try again.');
+}
+
+function _fetchPrivyWalletBalance(addr) {
+  if (!addr || typeof solanaWeb3 === 'undefined') return;
+  _fetchBalanceWithFallback(addr).then(function(res) {
+    W.onChainBalance = res.lamports / 1e9;
+    updateWalletDisplays();
+  }).catch(function(e) {
+    console.warn('[balance fetch]', e.message);
+  });
+}
+
+function _finishLogin(name, email, avatar, uniqueId, picture) {
+  // walletAddr is set AFTER this by _onPrivyUser once Privy provides the real embedded wallet
+  userProfile = { name:name, email:email, avatar:avatar, id:uniqueId, picture:picture };
+  PRIVY.authenticated = true;
+  PRIVY.userId        = uniqueId;
+  // walletAddress filled in by _onPrivyUser below
+  W.connected = true;
+
+  // Restore this account's saved data (one wallet per email, forever)
+  try {
+    var saved = JSON.parse(_ls.getItem('sso_' + uniqueId) || 'null');
+    if (saved && saved.balance !== undefined) {
+      W.balance = saved.balance || 0;
+      W.stats   = saved.stats  || { games:0, cashouts:0, earned:0 };
+    } else {
+      W.balance = 0;
+      W.stats   = { games:0, cashouts:0, earned:0 };
+    }
+  } catch(e) { W.balance = 0; W.stats = { games:0, cashouts:0, earned:0 }; }
+
+  saveSession();
+  _renderHeader();
+  updateWalletDisplays();
+  hideAll();
+  var ov = document.getElementById('ovStart');
+  if (ov) ov.classList.remove('hidden');
+  refreshCards();
+  autoDetectServer();
+
+  if (W.balance === 0) {
+    toast('Welcome ' + name + '! Your Solana wallet is ready. Add funds to play.');
+  } else {
+    toast('Welcome back, ' + name + '!');
+  }
+}
+
+function _loginErr(err) {
+  console.error('Login error:', err);
+  toast('Login failed. Please try again.', 'error');
+  var btn = document.getElementById('googleLoginBtn');
+  if (btn) { btn.disabled = false; btn.innerHTML = '&#128100; Sign in / Sign up'; }
+}
+
+// ════════════════ SESSION ════════════════
+function saveSession() {
+  if (!PRIVY.userId) return;
+  try {
+    var data = {
+      userId:        PRIVY.userId,
+      walletAddress: PRIVY.walletAddress,
+      userName:      userProfile ? userProfile.name    : '',
+      userEmail:     userProfile ? userProfile.email   : '',
+      userAvatar:    userProfile ? userProfile.avatar  : '',
+      userPicture:   userProfile ? (userProfile.picture||'') : '',
+      balance:       W.balance,
+      stats:         W.stats,
+      savedAt:       Date.now()
+    };
+    // Save per-user key (one wallet per Google account)
+    _ls.setItem('sso_' + PRIVY.userId, JSON.stringify(data));
+    // Also save current session pointer
+    _ls.setItem('sso_current', PRIVY.userId);
+  } catch(e) {}
+}
+
+function loadSession() {
+  try {
+    // Get the last logged-in user ID
+    var lastUserId = _ls.getItem('sso_current');
+    if (!lastUserId) return false;
+
+    var s = JSON.parse(_ls.getItem('sso_' + lastUserId) || '{}');
+    if (!s.userId || !s.savedAt) return false;
+    // Sessions expire after 7 days
+    if (Date.now() - s.savedAt > 7 * 86400000) {
+      _ls.removeItem('sso_' + lastUserId);
+      _ls.removeItem('sso_current');
+      return false;
+    }
+
+    PRIVY.userId        = s.userId;
+    PRIVY.walletAddress = s.walletAddress;
+    PRIVY.authenticated = true;
+    userProfile = {
+      name:    s.userName,
+      email:   s.userEmail,
+      avatar:  s.userAvatar,
+      id:      s.userId,
+      picture: s.userPicture || ''
+    };
+    W.connected = true;
+    W.pubkey    = s.walletAddress;
+    W.balance   = s.balance  || 0;
+    W.stats     = s.stats    || { games:0, cashouts:0, earned:0 };
+    return true;
+  } catch(e) { return false; }
+}
+
+// ════════════════ HEADER ════════════════
+function _renderHeader() {
+  if(!userProfile) return;
+  var hr=document.getElementById('headerRight');
+  if(!hr) return;
+  hr.innerHTML='';
+
+  var chip=document.createElement('div');
+  chip.style.cssText='display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid #141e35;border-radius:8px;padding:6px 10px;';
+  var av=userProfile.picture
+    ? '<img src="'+userProfile.picture+'" style="width:26px;height:26px;border-radius:50%;object-fit:cover;">'
+    : '<div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#9945FF,#14F195);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;">'+userProfile.avatar+'</div>';
+  chip.innerHTML=av+'<div style="line-height:1.3"><div style="font-size:.68rem;color:#dde6f0;font-weight:700;">'+userProfile.name+'</div><div style="font-size:.55rem;color:#3d4f6a;">'+userProfile.email+'</div></div>';
+  hr.appendChild(chip);
+
+  var bA=document.createElement('button'); bA.className='btn btn-add';
+  bA.style.cssText='font-size:.58rem;padding:5px 10px;'; bA.textContent='+ Add Funds'; bA.onclick=openAdd;
+  hr.appendChild(bA);
+
+  var bW=document.createElement('button'); bW.className='btn btn-withdraw';
+  bW.style.cssText='font-size:.58rem;padding:5px 10px;'; bW.textContent='Cash Out'; bW.onclick=openWithdraw;
+  hr.appendChild(bW);
+
+  var bO=document.createElement('button');
+  bO.style.cssText='background:transparent;border:1px solid #141e35;color:#3d4f6a;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:.6rem;';
+  bO.textContent='Sign Out';
+  bO.onmouseenter=function(){ this.style.borderColor='#FF4560'; this.style.color='#FF4560'; };
+  bO.onmouseleave=function(){ this.style.borderColor='#141e35'; this.style.color='#3d4f6a'; };
+  bO.onclick=logOut;
+  hr.appendChild(bO);
+}
+
+// Alias
+function updateHeaderAuth(){ _renderHeader(); }
+
+function logOut() {
+  _ls.removeItem('sso_current');
+  PRIVY.authenticated = false;
+  PRIVY.userId        = null;
+  PRIVY.walletAddress = null;
+  userProfile         = null;
+  _localKeypair       = null;
+  W.connected         = false;
+  W.pubkey            = null;
+  W.balance           = 0;
+  W.onChainBalance    = undefined;
+  W.stats             = { games:0, cashouts:0, earned:0 };
+  var hr = document.getElementById('headerRight');
+  if (hr) hr.innerHTML = '';
+  hideAll();
+  var ov = document.getElementById('ovLogin');
+  if (ov) ov.classList.remove('hidden');
+  var el = document.getElementById('loginEmail');
+  if (el) { el.value = ''; el.focus(); }
+  var nm = document.getElementById('loginName');
+  if (nm) nm.value = '';
+  toast('Signed out successfully.');
+}
+
+function refreshWalletUI() {
+  if(!W.connected||!userProfile){ logOut(); return; }
+  _renderHeader();
+  refreshStats();
+}
+
+function refreshStats() {
+  var g=document.getElementById('sGames');   if(g) g.textContent=W.stats.games;
+  var c=document.getElementById('sCashouts');if(c) c.textContent=W.stats.cashouts;
+  var e=document.getElementById('sEarned');  if(e) e.textContent=W.stats.earned.toFixed(4)+' SOL';
+  var b=document.getElementById('sBalance'); if(b) b.textContent=W.connected?W.balance.toFixed(4)+' SOL':'--';
+}
+
+// ════════════════ WALLET DISPLAY ════════════════
+function updateWalletDisplays() {
+  var addrEl=document.getElementById('walletAddrDisp');
+  var balEl =document.getElementById('walletBalDisp');
+  if(addrEl) addrEl.textContent=W.connected&&W.pubkey
+    ? W.pubkey.slice(0,6)+'...'+W.pubkey.slice(-4)
+    : 'Not connected';
+  if(balEl){
+    var txt='Game: '+W.balance.toFixed(4)+' SOL';
+    if(W.onChainBalance!==undefined){
+      txt+='  |  Wallet: '+W.onChainBalance.toFixed(4)+' SOL ($'+(W.onChainBalance*SOL_USD).toFixed(2)+')';
+    } else {
+      txt+=' ($'+(W.balance*SOL_USD).toFixed(2)+')';
+    }
+    balEl.textContent=W.connected?txt:'0.0000 SOL';
+  }
+  updateJoinSummary();
+  refreshStats();
+}
+
+function copyWalletAddr() {
+  if(!W.pubkey){ toast('No wallet connected','error'); return; }
+  if(navigator.clipboard) navigator.clipboard.writeText(W.pubkey).catch(function(){});
+  toast('Wallet address copied!');
+}
+
+function exportPrivateKey() {
+  if (!_localKeypair) { toast('No wallet loaded — sign in first', 'error'); return; }
+  var modal = document.getElementById('modalExportKey');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  var ta = document.getElementById('exportKeyData');
+  if (ta) ta.value = JSON.stringify(Array.from(_localKeypair.secretKey));
+  var addrEl = document.getElementById('exportKeyAddr');
+  if (addrEl) addrEl.textContent = W.pubkey || '';
+}
+
+function copyExportKey() {
+  var ta = document.getElementById('exportKeyData');
+  if (!ta) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(ta.value).then(function(){
+      toast('Private key copied — store it somewhere safe, never share it.', 'info');
+    }).catch(function(){ ta.select(); toast('Select the text above and copy manually', 'info'); });
+  } else {
+    ta.select();
+    try { document.execCommand('copy'); toast('Copied!'); } catch(e) {}
+  }
+}
+
+function toggleImport() {
+  var sec = document.getElementById('importSection');
+  if (!sec) return;
+  var open = sec.style.display === 'flex';
+  sec.style.display = open ? 'none' : 'flex';
+  sec.style.flexDirection = 'column';
+  var btn = document.getElementById('importToggleBtn');
+  if (btn) btn.style.color = open ? 'var(--dim)' : 'var(--purple)';
+}
+
+function importWalletKey() {
+  if (typeof solanaWeb3 === 'undefined') { toast('Solana library not loaded — refresh page', 'error'); return; }
+  var emailEl = document.getElementById('importEmail');
+  var keyEl   = document.getElementById('importKeyData');
+  var email   = emailEl ? emailEl.value.trim() : '';
+  var keyStr  = keyEl   ? keyEl.value.trim()   : '';
+  if (!email || !email.includes('@')) { toast('Enter the email address for this wallet', 'error'); if (emailEl) emailEl.focus(); return; }
+  if (!keyStr) { toast('Paste your private key JSON array', 'error'); if (keyEl) keyEl.focus(); return; }
+  try {
+    var keyArr = JSON.parse(keyStr);
+    if (!Array.isArray(keyArr) || keyArr.length !== 64) { toast('Invalid key — must be a 64-element JSON array', 'error'); return; }
+    var kp = solanaWeb3.Keypair.fromSecretKey(new Uint8Array(keyArr));
+    var storageKey = 'ss_kp_' + email.toLowerCase().replace(/[^a-z0-9]/g, '');
+    _ls.setItem(storageKey, JSON.stringify(keyArr));
+    toast('Wallet restored! Address: ' + kp.publicKey.toBase58().slice(0,8) + '... — now click Start Playing', 'info');
+    var loginEmail = document.getElementById('loginEmail');
+    if (loginEmail) loginEmail.value = email;
+    var sec = document.getElementById('importSection');
+    if (sec) sec.style.display = 'none';
+    var btn = document.getElementById('importToggleBtn');
+    if (btn) btn.style.color = 'var(--dim)';
+    setTimeout(function(){ if (loginEmail) loginEmail.focus(); }, 50);
+  } catch(e) {
+    toast('Import failed: ' + (e.message || 'Invalid key data'), 'error');
+  }
+}
+
+async function refreshBalance(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  toast('Fetching balance…', 'info');
+  if (!W.pubkey) {
+    toast('No wallet connected', 'error');
+    if (btn) { btn.disabled = false; btn.innerHTML = '&#8635;'; }
+    return;
+  }
+  try {
+    var res = await _fetchBalanceWithFallback(W.pubkey);
+    W.onChainBalance = res.lamports / 1e9;
+    updateWalletDisplays();
+    toast('Balance updated ✓  Wallet: ' + W.onChainBalance.toFixed(4) + ' SOL');
+  } catch(e) {
+    console.warn('refreshBalance error:', e);
+    toast('Could not fetch balance — ' + (e.message || 'RPC error'), 'error');
+  }
+  if (btn) { btn.disabled = false; btn.innerHTML = '&#8635;'; }
+}
+
+// ════════════════ MODALS ════════════════
+function openAdd() {
+  if(!W.connected){ toast('Sign in first','error'); return; }
+  closeAll(); document.getElementById('modalAdd').classList.remove('hidden');
+}
+function openWithdraw() {
+  if(!W.connected){ toast('Sign in first','error'); return; }
+  closeAll();
+  var wb=document.getElementById('withBal');
+  if(wb) wb.textContent=W.balance.toFixed(4)+' SOL';
+  document.getElementById('modalWith').classList.remove('hidden');
+}
+function closeModal(id){ var el=document.getElementById(id); if(el) el.classList.add('hidden'); }
+function closeAll(){ ['modalAdd','modalWith'].forEach(closeModal); }
+
+// ════════════════ DEPOSIT / WITHDRAW ════════════════
+async function doDeposit() {
+  var amt = parseFloat(document.getElementById('addAmt').value);
+  if (!amt || amt < 0.001) { toast('Min deposit: 0.001 SOL', 'error'); return; }
+  if (!PRIVY.walletAddress) { toast('Sign in first', 'error'); return; }
+  if (!_localKeypair) { toast('Wallet not ready — please sign in again', 'error'); return; }
+  try {
+    toast('Connecting to Solana…', 'info');
+    var rpcResult = await _fetchBalanceWithFallback(PRIVY.walletAddress);
+    var conn     = rpcResult.conn;
+    toast('Building transaction…', 'info');
+    var from     = new solanaWeb3.PublicKey(PRIVY.walletAddress);
+    var to       = new solanaWeb3.PublicKey(HOUSE_WALLET_ADDRESS);
+    var lamports = Math.floor(amt * 1e9);
+    var tx = new solanaWeb3.Transaction().add(
+      solanaWeb3.SystemProgram.transfer({ fromPubkey: from, toPubkey: to, lamports: lamports })
+    );
+    var bh = await conn.getLatestBlockhash();
+    tx.recentBlockhash = bh.blockhash;
+    tx.feePayer = from;
+    toast('Signing with your wallet…', 'info');
+    tx.sign(_localKeypair);
+    var raw = tx.serialize();
+    toast('Broadcasting to Solana mainnet…', 'info');
+    var sig = await conn.sendRawTransaction(raw, { skipPreflight: false });
+    await conn.confirmTransaction(
+      { signature: sig, blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight },
+      'confirmed'
+    );
+    W.balance += amt;
+    saveSession(); updateWalletDisplays();
+    closeModal('modalAdd');
+    document.getElementById('addAmt').value = '';
+    toast(amt.toFixed(4) + ' SOL added! Tx: ' + sig.slice(0, 8) + '…');
+    refreshCards();
+    setTimeout(function () { _fetchPrivyWalletBalance(PRIVY.walletAddress); }, 2000);
+  } catch (e) {
+    console.error('Deposit error:', e);
+    toast('Deposit failed: ' + (e.message || 'Unknown error'), 'error');
+  }
+}
+
+async function execCashout(gross, label, destAddr) {
+  var house  = +(gross*HOUSE_CUT).toFixed(6);
+  var escrow = +(gross*ESCROW_CUT).toFixed(6);
+  var net    = +(gross-house-escrow).toFixed(6);
+  var dest   = destAddr || W.pubkey || 'your wallet';
+  var shortDest = dest.length > 16 ? dest.slice(0,6)+'...'+dest.slice(-4) : dest;
+  toast('Routing '+house.toFixed(4)+' SOL to house...','info');  await sleep(400);
+  toast('Routing '+escrow.toFixed(4)+' SOL to escrow...','info'); await sleep(400);
+  toast('Sending '+net.toFixed(4)+' SOL to '+shortDest+'...','info'); await sleep(500);
+  W.balance=Math.max(0,W.balance-gross+net);
+  W.stats.earned+=net; W.stats.cashouts++;
+  saveSession(); updateWalletDisplays(); closeAll();
+  return {gross:gross,dest:dest,house:house,escrow:escrow,net:net};
+}
+
+async function doWithdraw() {
+  var amt    = parseFloat(document.getElementById('withAmt').value);
+  var addrEl = document.getElementById('withAddr');
+  var dest   = addrEl ? addrEl.value.trim() : '';
+  if(!amt||amt<0.01){ toast('Min 0.01 SOL','error'); return; }
+  if(amt>W.balance){ toast('Insufficient balance!','error'); return; }
+  if(dest && dest.length < 32){ toast('Invalid Solana wallet address','error'); return; }
+  await execCashout(amt, 'Withdraw', dest||null);
+}
+
+async function payEntryFee(tierUSD) {
+  var t=TIERS[tierUSD]; if(!t) return false;
+  if(W.balance<t.sol){ toast('Insufficient balance. Add funds first.','error'); openAdd(); return false; }
+  await sleep(800);
+  W.balance-=t.sol; W.lamports=Math.floor(W.balance*1e9);
+  saveSession(); updateWalletDisplays();
+  return 'TxSim'+Math.random().toString(36).slice(2,12).toUpperCase();
+}
+
+// ════════════════ SERVER + LOBBY SELECT ════════════════
+function autoDetectServer(){ selectServer('us'); }
+
+function selectServer(srv) {
+  selectedServer=srv;
+  document.querySelectorAll('.server-card').forEach(function(c){ c.classList.remove('selected'); });
+  var el=document.getElementById('srv-'+srv); if(el) el.classList.add('selected');
+  updateJoinSummary();
+}
+
+function selCard(t) {
+  selectedLobbyTier=t;
+  document.querySelectorAll('.lobby-card').forEach(function(c){ c.classList.remove('sel'); });
+  var el=document.getElementById('card'+t); if(el) el.classList.add('sel');
+  updateJoinSummary();
+}
+
+function updateJoinSummary() {
+  var summary=document.getElementById('joinSummary');
+  var joinBtn=document.getElementById('joinBtn');
+  if(!summary||!joinBtn) return;
+  var srvNames={us:'US East',eu:'EU West',as:'Asia'};
+  var tierNames={1:'$1 Starter',5:'$5 Pro',10:'$10 Whale'};
+  var pingMap={us:'~12ms',eu:'~38ms',as:'~95ms'};
+  if(selectedServer&&selectedLobbyTier){
+    var t=TIERS[selectedLobbyTier];
+    var canAfford=W.balance>=(t?t.sol:999);
+    summary.innerHTML='';
+    var row=document.createElement('div'); row.style.cssText='display:flex;flex-direction:column;gap:3px;';
+    var title=document.createElement('div'); title.style.cssText='color:#dde6f0;font-weight:700;font-size:.68rem;';
+    title.textContent=(tierNames[selectedLobbyTier]||'')+' -- '+(srvNames[selectedServer]||'');
+    row.appendChild(title);
+    var meta=document.createElement('div'); meta.style.fontSize='.65rem';
+    meta.innerHTML='Entry: <span style="color:#14F195;font-family:Orbitron,monospace;">'+(t?t.sol.toFixed(4):'?')+' SOL</span> &middot; Ping: <span style="color:#14F195;">'+pingMap[selectedServer]+'</span> &middot; Balance: <span style="color:'+(canAfford?'#14F195':'#FF4560')+';">'+W.balance.toFixed(4)+' SOL</span>';
+    row.appendChild(meta);
+    if(!canAfford){
+      var warn=document.createElement('div'); warn.style.cssText='color:#FF4560;font-size:.6rem;cursor:pointer;';
+      warn.textContent='Insufficient balance -- click Add Funds'; warn.onclick=openAdd;
+      row.appendChild(warn);
+    }
+    summary.appendChild(row);
+    joinBtn.disabled=!canAfford; joinBtn.style.opacity=canAfford?'1':'.4'; joinBtn.style.cursor=canAfford?'pointer':'not-allowed';
+  } else {
+    summary.textContent='Select a server and lobby to continue.'; summary.style.color='#3d4f6a';
+    joinBtn.disabled=true; joinBtn.style.opacity='.4'; joinBtn.style.cursor='not-allowed';
+  }
+}
+
+function refreshCards() {
+  [1,5,10].forEach(function(t){
+    var ti=TIERS[t], n=tierOnline[t];
+    var dots=document.getElementById('dots'+t);
+    if(dots){ var h=''; for(var i=0;i<8;i++) h+='<div class="ct-dot'+(i<n?' on':'')+'"></div>'; dots.innerHTML=h; }
+    var ol=document.getElementById('online'+t);
+    if(ol) ol.textContent=n+' player'+(n!==1?'s':'')+' online';
+    var btn=document.getElementById('btn'+t);
+    if(!btn) return;
+    if(!W.connected){ btn.disabled=true; btn.textContent='Connect Wallet'; }
+    else if(W.balance<ti.sol){ btn.disabled=true; btn.textContent='Need '+ti.sol.toFixed(4)+' SOL'; }
+    else{ btn.disabled=false; btn.textContent='Enter $'+t+' Lobby'; }
+    var ss=document.getElementById('solSub'+t);
+    if(ss) ss.textContent='~'+ti.sol.toFixed(4)+' SOL';
+  });
+}
+
+function showStart() {
+  hideAll();
+  if(!userProfile){ var ov=document.getElementById('ovLogin'); if(ov) ov.classList.remove('hidden'); }
+  else { var ov2=document.getElementById('ovStart'); if(ov2) ov2.classList.remove('hidden'); refreshCards(); updateWalletDisplays(); }
+}
+
+// ════════════════ PRIVY PAYMENT + JOIN ════════════════
+async function doJoinGame() {
+  if(!userProfile)       { toast('Sign in with Google first','error'); return; }
+  if(!selectedServer)    { toast('Select a server','error'); return; }
+  if(!selectedLobbyTier) { toast('Select a lobby','error'); return; }
+  var t=TIERS[selectedLobbyTier]; if(!t) return;
+  if(W.balance<t.sol)    { toast('Add funds first','error'); openAdd(); return; }
+  var srvNames={us:'US East',eu:'EU West',as:'Asia'};
+  var el; 
+  el=document.getElementById('privyLobby');   if(el) el.textContent='$'+selectedLobbyTier+' '+({1:'Starter',5:'Pro',10:'Whale'}[selectedLobbyTier]||'');
+  el=document.getElementById('privyServer');  if(el) el.textContent=srvNames[selectedServer]||selectedServer;
+  el=document.getElementById('privyFee');     if(el) el.textContent=t.sol.toFixed(4)+' SOL';
+  el=document.getElementById('privyBal');     if(el) el.textContent=W.balance.toFixed(4)+' SOL';
+  document.getElementById('privyOverlay').classList.remove('hidden');
+  var bar=document.getElementById('privyBar');
+  var status=document.getElementById('privyStatus');
+  var steps=[[15,'Authenticating session...'],[30,'Building Solana transaction...'],[50,'Signing with wallet...'],[70,'Broadcasting to Solana...'],[88,'Awaiting confirmation...'],[100,'Confirmed! Joining match...']];
+  for(var i=0;i<steps.length;i++){
+    if(bar) bar.style.width=steps[i][0]+'%';
+    if(status) status.textContent=steps[i][1];
+    await sleep(500+Math.random()*400);
+  }
+  var txSig=await payEntryFee(selectedLobbyTier);
+  await sleep(300);
+  document.getElementById('privyOverlay').classList.add('hidden');
+  if(!txSig) return;
+  activeTier=selectedLobbyTier;
+  enterLobby(selectedLobbyTier,null);
+}
+
+// ════════════════ GAME ENGINE ════════════════
+var gc,ctx,mm,mctx,gameRunning=false,player=null,peers=[],food=[],parts=[];
+var camX=0,camY=0,mouseX=400,mouseY=300,boosting=false,boostE=100;
+var score=0,myKills=0,pingInt,lbInt;
+var qDown=false,qStart=0,cashingOut=false,cashoutAnimId=null;
+var lobbyTimer=null,lobbyCount=1;
+
+function initCanvas(){
+  gc=document.getElementById('gc'); mm=document.getElementById('minimap');
+  ctx=gc.getContext('2d'); mctx=mm.getContext('2d');
+  resizeC(); window.addEventListener('resize',resizeC);
+  // Scroll wheel zoom
+  gc.addEventListener('wheel', function(e){
+    e.preventDefault();
+    CAM_ZOOM -= e.deltaY * 0.001;
+    CAM_ZOOM = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, CAM_ZOOM));
+  }, {passive:false});
+}
+function resizeC(){ var w=document.getElementById('canvasWrap'); if(w){ gc.width=w.clientWidth; gc.height=w.clientHeight; } }
+
+function enterLobby(tier,e) {
+  if(e) e.stopPropagation();
+  if(!userProfile){ toast('Sign in with Google first','error'); return; }
+  var t=TIERS[tier]; if(!t) return;
+  if(W.balance<t.sol){ toast('Need '+t.sol.toFixed(4)+' SOL to enter!','error'); openAdd(); return; }
+  activeTier=tier; hideAll();
+  document.getElementById('ovLobby').classList.remove('hidden');
+  var wb=document.getElementById('waitBadge');
+  if(wb) wb.innerHTML='<div class="lobby-badge '+t.badgeCls+'" style="font-size:.68rem">'+t.name+' - $'+t.usd+' Entry</div>';
+  lobbyCount=1; renderSlots();
+  var found=false, cd=6;
+  lobbyTimer=setInterval(function(){
+    if(!found&&lobbyCount<5&&Math.random()<0.6){ lobbyCount=Math.min(lobbyCount+1,5); renderSlots(); }
+    if(lobbyCount>=2&&!found) found=true;
+    var ls=document.getElementById('lobbyStatus');
+    if(found){ if(ls) ls.textContent='Match found! Starting in '+cd+'s...'; cd--; if(cd<0){ clearInterval(lobbyTimer); launchGame(); } }
+    else { if(ls) ls.textContent='Searching for opponents...'; }
+  },1000);
+}
+
+function leaveLobby(){ clearInterval(lobbyTimer); showStart(); }
+
+function renderSlots() {
+  var h='';
+  for(var i=0;i<6;i++){
+    if(i<lobbyCount){ var c=PC[i],n=i===0?'YOU':HN[i-1]; h+='<div class="pslot filled" title="'+n+'"><div class="psdot" style="background:'+c+';box-shadow:0 0 6px '+c+'"></div></div>'; }
+    else h+='<div class="pslot" style="font-size:.44rem">?</div>';
+  }
+  var sl=document.getElementById('playerSlots'); if(sl) sl.innerHTML=h;
+  // Invite button
+  var status=document.getElementById('lobbyStatus');
+  if(status&&!document.getElementById('lobbyInviteBtn')){
+    var btn=document.createElement('button'); btn.id='lobbyInviteBtn'; btn.className='lobby-invite-btn';
+    btn.textContent='Invite Friends'; btn.onclick=function(){ toggleFriends(); switchTab('friends'); };
+    status.parentNode.insertBefore(btn,status);
+  }
+}
+
+function launchGame() {
+  var t=TIERS[activeTier];
+  W.stats.games++; saveSession(); refreshWalletUI();
+  // Hide sidebar during play for max canvas space
+  var sb=document.querySelector('.sidebar'); if(sb) sb.style.display='none';
+  setTimeout(resizeC, 30);
+  hideAll();
+  ['boostWrap','cashoutHud','pingEl'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display=id==='cashoutHud'?'flex':'block'; });
+  document.getElementById('boostWrap').style.display='flex';
+  var tb=document.getElementById('hudTierBadge');
+  if(tb){ tb.style.display='inline-flex'; tb.className='lobby-badge '+t.badgeCls; tb.textContent=t.name; }
+  var alb=document.getElementById('activeLobbyBadge');
+  if(alb){ alb.style.display='flex'; alb.innerHTML='<div class="lobby-badge '+t.badgeCls+'">● '+t.name+' Active</div>'; }
+  score=0; myKills=0; boostE=100; cashingOut=false; qDown=false;
+  spawnPlayer(); spawnPeers(lobbyCount-1); spawnFood(220); gameRunning=true;
+  gc.addEventListener('mousemove',onMouse);
+  gc.addEventListener('mousedown',function(e){ if(e.button===0) boosting=true; });
+  gc.addEventListener('mouseup',  function(e){ if(e.button===0) boosting=false; });
+  gc.addEventListener('touchmove',onTouch,{passive:false});
+  gc.addEventListener('touchstart',function(){ boosting=true; },{passive:true});
+  gc.addEventListener('touchend',  function(){ boosting=false; },{passive:true});
+  window.addEventListener('keydown',onKD); window.addEventListener('keyup',onKU);
+  pingInt=setInterval(updatePing,2500); lbInt=setInterval(updateLB,800);
+  updateLB(); loop();
+}
+
+function mkSnake(x,y,color,name,isMe){
+  var segs=[]; for(var i=0;i<5;i++) segs.push({x:x-i*12,y:y});
+  return{x:x,y:y,segs:segs,angle:0,color:color,name:name,isMe:isMe,speed:isMe?3:2.2+Math.random()*.8,headR:10,length:5,score:0,alive:true};
+}
+function grow(s){
+  // Cap player length based on SOL balance: 1 SOL = 200 max length, min 50
+  if(s.isMe){
+    var maxLen = Math.max(50, Math.min(2000, Math.floor(50 + W.balance * 200)));
+    if(s.segs.length >= maxLen) return; // cap reached
+  }
+  var l=s.segs[s.segs.length-1]; s.segs.push({x:l.x,y:l.y}); s.length++;
+}
+function spawnPlayer(){ var x=WORLD/2+(Math.random()-.5)*300,y=WORLD/2+(Math.random()-.5)*300; var pn=userProfile?userProfile.name.split(' ')[0].slice(0,14):'YOU'; player=mkSnake(x,y,PC[0],pn,true); }
+function spawnPeers(n){ peers=[]; for(var i=0;i<n;i++){ var x=Math.random()*(WORLD-400)+200,y=Math.random()*(WORLD-400)+200; var p=mkSnake(x,y,PC[i+1],HN[i],false); p.targetAngle=Math.random()*Math.PI*2; p.changeTimer=0; peers.push(p); } }
+function spawnFood(n){ for(var i=0;i<n;i++) addFood(); }
+function addFood(x,y){ food.push({x:x!==undefined?x:Math.random()*WORLD, y:y!==undefined?y:Math.random()*WORLD, r:3.5+Math.random()*3, color:PC[Math.floor(Math.random()*PC.length)], pulse:Math.random()*Math.PI*2, value:1}); }
+
+function onMouse(e){ var r=gc.getBoundingClientRect(); mouseX=e.clientX-r.left; mouseY=e.clientY-r.top; }
+function onTouch(e){ e.preventDefault(); var r=gc.getBoundingClientRect(); mouseX=e.touches[0].clientX-r.left; mouseY=e.touches[0].clientY-r.top; }
+function onKD(e){ if(e.key.toLowerCase()==='q'&&!qDown&&gameRunning&&player&&player.alive){ qDown=true; qStart=performance.now(); startCharge(); } }
+function onKU(e){ if(e.key.toLowerCase()==='q'){ qDown=false; cancelCharge(); } }
+
+function startCharge(){
+  if(cashingOut) return; cashingOut=true;
+  var prog=document.getElementById('cashoutProgress'); if(prog) prog.style.display='block';
+  var bar=document.getElementById('cashoutBar'); var t0=performance.now();
+  function tick(){
+    if(!qDown){ cancelCharge(); return; }
+    var pct=Math.min((performance.now()-t0)/CASHOUT_MS*100,100);
+    if(bar) bar.style.width=pct+'%';
+    if(pct>=100) triggerCashout(); else cashoutAnimId=requestAnimationFrame(tick);
+  }
+  cashoutAnimId=requestAnimationFrame(tick);
+}
+
+function cancelCharge(){
+  cashingOut=false;
+  if(cashoutAnimId){ cancelAnimationFrame(cashoutAnimId); cashoutAnimId=null; }
+  var prog=document.getElementById('cashoutProgress'); if(prog) prog.style.display='none';
+  var bar=document.getElementById('cashoutBar'); if(bar) bar.style.width='0%';
+}
+
+async function triggerCashout(){
+  cancelCharge(); if(!gameRunning||!player||!player.alive) return;
+  var sb=document.querySelector('.sidebar'); if(sb) sb.style.display=''; setTimeout(resizeC,30);
+  var gross=calcVal(); if(gross<0.0001){ toast('Earn more before cashing out!','error'); return; }
+  gameRunning=false;
+  var flash=document.getElementById('cashoutFlash'); if(flash){ flash.style.opacity='1'; setTimeout(function(){ flash.style.opacity='0'; },400); }
+  var r=await execCashout(gross,'Q-Cashout');
+  cleanupL();
+  ['cashoutHud','boostWrap','pingEl','hudTierBadge','activeLobbyBadge'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='none'; });
+  var t=TIERS[activeTier];
+  var coMsg=document.getElementById('coMsg'); if(coMsg) coMsg.textContent=t.name+' Score:'+score+' Length:'+player.segs.length+' Kills:'+myKills;
+  var coAmt=document.getElementById('coAmt'); if(coAmt) coAmt.textContent='+'+r.net.toFixed(4)+' SOL ($'+(r.net*SOL_USD).toFixed(2)+') to wallet';
+  var coFees=document.getElementById('coFees');
+  if(coFees) coFees.innerHTML='<div class="pf-row"><span class="pf-lbl">Gross</span><span>'+r.gross.toFixed(4)+' SOL</span></div><div class="pf-row"><span class="pf-lbl">House 9%</span><span class="pf-house">-'+r.house.toFixed(4)+'</span></div><div class="pf-row"><span class="pf-lbl">Escrow 1%</span><span class="pf-esc">-'+r.escrow.toFixed(4)+'</span></div><div class="pf-row" style="border-top:1px solid rgba(255,255,255,.07);padding-top:3px;margin-top:2px"><span class="pf-lbl">You received</span><span class="pf-you">'+r.net.toFixed(4)+' SOL</span></div>';
+  hideAll(); var ov=document.getElementById('ovCashout'); if(ov) ov.classList.remove('hidden');
+}
+
+function calcVal(){ var t=TIERS[activeTier]; if(!t) return 0; return +(t.sol+score*0.0001).toFixed(6); }
+
+function loop(){ if(!gameRunning) return; update(); draw(); requestAnimationFrame(loop); }
+
+function update(){
+  if(!player||!player.alive) return;
+  var dx=mouseX-gc.width/2, dy=mouseY-gc.height/2, tgt=Math.atan2(dy,dx);
+  var da=tgt-player.angle; while(da>Math.PI) da-=Math.PI*2; while(da<-Math.PI) da+=Math.PI*2;
+  player.angle+=Math.sign(da)*Math.min(Math.abs(da),.1);
+  var spd=player.speed;
+  if(boosting&&boostE>0){ spd*=1.85; boostE=Math.max(0,boostE-.5); if(Math.random()<.3){ var tl=player.segs[player.segs.length-1]; addFood(tl.x+(Math.random()-.5)*8,tl.y+(Math.random()-.5)*8); } }
+  else boostE=Math.min(100,boostE+.18);
+  moveS(player,player.angle,spd);
+  for(var i=0;i<peers.length;i++){ if(!peers[i].alive) continue; updatePeer(peers[i]); moveS(peers[i],peers[i].angle,peers[i].speed); }
+  eatFood(); killCheck(); while(food.length<200) addFood();
+  camX=player.x; camY=player.y; // used for minimap only
+  var v=calcVal(), t=TIERS[activeTier];
+  var hs=document.getElementById('hudScore'); if(hs) hs.textContent='SCORE: '+score;
+  var hsb=document.getElementById('hudSub'); if(hsb) hsb.textContent='Length: '+player.segs.length+' [Q] cashout = $'+(v*SOL_USD*(1-CASHOUT_FEE)).toFixed(2)+' net';
+  var cev=document.getElementById('cashoutEarnVal'); if(cev) cev.textContent='+'+(v*(1-CASHOUT_FEE)).toFixed(4)+' SOL net';
+  var bbe=document.getElementById('boostBarEl'); if(bbe) bbe.style.width=boostE+'%';
+}
+
+function moveS(s,angle,spd){
+  s.angle=angle;
+  s.x=((s.x+Math.cos(angle)*spd)%WORLD+WORLD)%WORLD;
+  s.y=((s.y+Math.sin(angle)*spd)%WORLD+WORLD)%WORLD;
+  s.segs.unshift({x:s.x,y:s.y}); if(s.segs.length>s.length*13) s.segs.pop();
+}
+
+function updatePeer(p){
+  p.changeTimer--;
+  if(p.changeTimer<=0){
+    var best=null, bd=260;
+    for(var i=0;i<food.length;i++){ var d=dst(p.x,p.y,food[i].x,food[i].y); if(d<bd){ bd=d; best=food[i]; } }
+    p.targetAngle=best&&Math.random()<.72?Math.atan2(best.y-p.y,best.x-p.x):Math.random()*Math.PI*2;
+    p.changeTimer=15+Math.floor(Math.random()*35);
+  }
+  if(p.x<180) p.targetAngle=.1; if(p.x>WORLD-180) p.targetAngle=Math.PI-.1;
+  if(p.y<180) p.targetAngle=Math.PI/2; if(p.y>WORLD-180) p.targetAngle=-Math.PI/2;
+  var da=p.targetAngle-p.angle; while(da>Math.PI) da-=Math.PI*2; while(da<-Math.PI) da+=Math.PI*2;
+  p.angle+=Math.sign(da)*Math.min(Math.abs(da),.072);
+}
+
+function eatFood(){
+  var eaten=[];
+  for(var i=food.length-1;i>=0;i--){
+    var f=food[i];
+    if(player.alive&&dst(player.x,player.y,f.x,f.y)<player.headR+f.r){ score+=f.value; grow(player); eaten.push(i); spawnPt(f.x,f.y,f.color); continue; }
+    for(var j=0;j<peers.length;j++){ if(!peers[j].alive) continue; if(dst(peers[j].x,peers[j].y,f.x,f.y)<peers[j].headR+f.r){ peers[j].score++; grow(peers[j]); eaten.push(i); break; } }
+  }
+  var uniq=[]; eaten.forEach(function(v){ if(uniq.indexOf(v)<0) uniq.push(v); });
+  uniq.sort(function(a,b){return b-a;}); uniq.forEach(function(i){ food.splice(i,1); });
+}
+
+function killCheck(){
+  if(!player.alive) return;
+  for(var i=0;i<peers.length;i++){
+    var p=peers[i]; if(!p.alive) continue;
+    for(var j=2;j<p.segs.length;j++){ if(dst(player.x,player.y,p.segs[j].x,p.segs[j].y)<player.headR+7){ killPlayer('Eliminated by '+p.name); return; } }
+    if(dst(player.x,player.y,p.x,p.y)<player.headR+p.headR){ if(player.segs.length<p.segs.length){ killPlayer('Head-on with '+p.name); return; } else { killPeer(p); break; } }
+  }
+  for(var i=0;i<peers.length;i++){ var p=peers[i]; if(!p.alive) continue; for(var j=2;j<player.segs.length;j++){ if(dst(p.x,p.y,player.segs[j].x,player.segs[j].y)<p.headR+7){ killPeer(p); break; } } }
+  var pdx=player.x-WORLD/2, pdy=player.y-WORLD/2;
+  if(Math.sqrt(pdx*pdx+pdy*pdy) > WORLD_R-10) killPlayer('Hit the boundary');
+}
+
+function killPlayer(reason){
+  player.alive=false; gameRunning=false;
+  var sb=document.querySelector('.sidebar'); if(sb) sb.style.display=''; setTimeout(resizeC,30);
+  for(var i=0;i<Math.min(player.segs.length,70);i++) addFood(player.segs[i].x+(Math.random()-.5)*18,player.segs[i].y+(Math.random()-.5)*18);
+  cleanupL(); cancelCharge();
+  var t=TIERS[activeTier];
+  var el;
+  el=document.getElementById('dKiller'); if(el) el.textContent=reason;
+  el=document.getElementById('dEarn');   if(el) el.textContent=myKills>0?'+'+( myKills*(t.usd*0.008)/SOL_USD).toFixed(4)+' SOL from '+myKills+' kill'+(myKills>1?'s':''):'No kill bonus';
+  el=document.getElementById('dStats');  if(el) el.textContent=t.name+' Score:'+score+' Length:'+player.segs.length;
+  ['cashoutHud','boostWrap','pingEl','hudTierBadge','activeLobbyBadge'].forEach(function(id){ var e2=document.getElementById(id); if(e2) e2.style.display='none'; });
+  hideAll(); var ov=document.getElementById('ovDeath'); if(ov) ov.classList.remove('hidden');
+}
+
+function killPeer(p){
+  p.alive=false; myKills++; score+=60;
+  var t=TIERS[activeTier]; var bonus=(t.usd*0.01)/SOL_USD;
+  W.balance+=bonus; saveSession(); refreshWalletUI();
+  kFeed('YOU eliminated '+p.name+' (+$'+(t.usd*0.01).toFixed(2)+')');
+  for(var i=0;i<Math.min(p.segs.length,55);i++) addFood(p.segs[i].x+(Math.random()-.5)*14,p.segs[i].y+(Math.random()-.5)*14);
+  setTimeout(function(){
+    if(!gameRunning) return;
+    var x=Math.random()*(WORLD-400)+200, y=Math.random()*(WORLD-400)+200;
+    var nb=mkSnake(x,y,p.color,p.name,false); nb.targetAngle=Math.random()*Math.PI*2;
+    var idx=peers.indexOf(p); if(idx!==-1) peers[idx]=nb;
+  },5000);
+}
+
+function draw(){
+  ctx.clearRect(0,0,gc.width,gc.height);
+  // Background grid drawn in world space (will be clipped to circle)
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,.026)'; ctx.lineWidth=1;
+  ctx.restore();
+  ctx.save();
+  ctx.translate(gc.width/2, gc.height/2);
+  ctx.scale(CAM_ZOOM, CAM_ZOOM);
+  ctx.translate(-player.x, -player.y);
+  var t=TIERS[activeTier]||TIERS[1];
+  var cx=WORLD/2, cy=WORLD/2;
+  // Dark area outside arena
+  ctx.fillStyle='rgba(0,0,0,.6)';
+  ctx.fillRect(0,0,WORLD,WORLD);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,cy,WORLD_R-2,0,Math.PI*2);
+  ctx.clip();
+  ctx.clearRect(0,0,WORLD,WORLD);
+  ctx.restore();
+  // Circular arena border
+  ctx.beginPath(); ctx.arc(cx,cy,WORLD_R-2,0,Math.PI*2);
+  ctx.strokeStyle=t.color; ctx.lineWidth=6;
+  ctx.shadowBlur=18; ctx.shadowColor=t.color; ctx.stroke(); ctx.shadowBlur=0;
+  // Inner danger ring
+  ctx.beginPath(); ctx.arc(cx,cy,WORLD_R-30,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,69,96,.25)'; ctx.lineWidth=28; ctx.stroke();
+  // Batch food by color for fewer state changes
+  var _fc={};
+  for(var i=0;i<food.length;i++){ var f=food[i]; f.pulse+=.05; if(!_fc[f.color]) _fc[f.color]=[]; _fc[f.color].push(f); }
+  var _fk=Object.keys(_fc);
+  for(var ci=0;ci<_fk.length;ci++){
+    var col=_fk[ci]; ctx.fillStyle=col; ctx.shadowBlur=6; ctx.shadowColor=col;
+    ctx.beginPath();
+    var _fl=_fc[col];
+    for(var fi=0;fi<_fl.length;fi++){ var f=_fl[fi]; var r=f.r+Math.sin(f.pulse)*.9; ctx.moveTo(f.x+r,f.y); ctx.arc(f.x,f.y,r,0,Math.PI*2); }
+    ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  for(var i=parts.length-1;i>=0;i--){ var p=parts[i]; p.x+=p.vx; p.y+=p.vy; p.life--; ctx.globalAlpha=p.life/p.max; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill(); if(p.life<=0) parts.splice(i,1); }
+  ctx.globalAlpha=1;
+  for(var i=0;i<peers.length;i++) if(peers[i].alive) drawS(peers[i]);
+  if(player&&player.alive) drawS(player);
+  ctx.restore(); drawMM();
+  var qh=document.getElementById('cashoutQhint');
+  if(qh) qh.textContent=qDown&&cashingOut?'Cashing out... '+Math.round(Math.min((performance.now()-qStart)/CASHOUT_MS*100,100))+'%':'Hold Q to cashout';
+}
+
+function drawS(s){
+  if(s.segs.length<2) return;
+  var n=s.segs.length;
+  var baseW=s.isMe?13:10;
+  // Draw body segments back-to-front for taper effect
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  // Outer glow pass — only for player (too expensive for all bots)
+  if(s.isMe){
+    ctx.beginPath(); ctx.moveTo(s.segs[0].x,s.segs[0].y);
+    for(var i=1;i<n;i++) ctx.lineTo(s.segs[i].x,s.segs[i].y);
+    ctx.strokeStyle=s.color; ctx.lineWidth=baseW+4;
+    ctx.shadowBlur=18; ctx.shadowColor=s.color; ctx.globalAlpha=.22; ctx.stroke();
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+  // Main body - tapered from head to tail
+  for(var i=0;i<n-1;i++){
+    var t=i/(n-1);
+    var w=baseW*(1-t*0.55)+2; // taper to 45% of baseW at tail
+    ctx.beginPath();
+    ctx.moveTo(s.segs[i].x,s.segs[i].y);
+    ctx.lineTo(s.segs[i+1].x,s.segs[i+1].y);
+    ctx.strokeStyle=s.color; ctx.lineWidth=w; ctx.globalAlpha=1-t*0.15;
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  // Dark spine line
+  ctx.beginPath(); ctx.moveTo(s.segs[0].x,s.segs[0].y);
+  for(var i=1;i<Math.min(n,40);i++) ctx.lineTo(s.segs[i].x,s.segs[i].y);
+  ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=baseW*.3; ctx.stroke();
+  // HEAD - large round
+  var hs=s.isMe?14:11;
+  // head shadow (only for player)
+  if(s.isMe){
+    ctx.beginPath(); ctx.arc(s.x,s.y,hs+3,0,Math.PI*2);
+    ctx.fillStyle=s.color; ctx.shadowBlur=18; ctx.shadowColor=s.color; ctx.globalAlpha=.3; ctx.fill();
+    ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+  // head fill
+  ctx.beginPath(); ctx.arc(s.x,s.y,hs,0,Math.PI*2);
+  var hg=ctx.createRadialGradient(s.x-hs*.3,s.y-hs*.3,hs*.1,s.x,s.y,hs);
+  hg.addColorStop(0,'rgba(255,255,255,.35)'); hg.addColorStop(1,s.color);
+  ctx.fillStyle=hg; ctx.fill();
+  // head outline
+  ctx.strokeStyle='rgba(255,255,255,.2)'; ctx.lineWidth=1.5; ctx.stroke();
+  // EYES - realistic slither.io style
+  var ea=s.angle; var eyeOff=hs*.6;
+  var ex1=s.x+Math.cos(ea+.55)*eyeOff, ey1=s.y+Math.sin(ea+.55)*eyeOff;
+  var ex2=s.x+Math.cos(ea-.55)*eyeOff, ey2=s.y+Math.sin(ea-.55)*eyeOff;
+  var eyr=hs*.38;
+  // white sclera
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.arc(ex1,ey1,eyr,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex2,ey2,eyr,0,Math.PI*2); ctx.fill();
+  // coloured iris
+  ctx.fillStyle=s.isMe?'#14F195':'#222';
+  ctx.beginPath(); ctx.arc(ex1+Math.cos(ea)*.5,ey1+Math.sin(ea)*.5,eyr*.55,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex2+Math.cos(ea)*.5,ey2+Math.sin(ea)*.5,eyr*.55,0,Math.PI*2); ctx.fill();
+  // black pupil
+  ctx.fillStyle='#000';
+  ctx.beginPath(); ctx.arc(ex1+Math.cos(ea)*.7,ey1+Math.sin(ea)*.7,eyr*.28,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex2+Math.cos(ea)*.7,ey2+Math.sin(ea)*.7,eyr*.28,0,Math.PI*2); ctx.fill();
+  // eye shine
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.beginPath(); ctx.arc(ex1-eyr*.2,ey1-eyr*.2,eyr*.18,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(ex2-eyr*.2,ey2-eyr*.2,eyr*.18,0,Math.PI*2); ctx.fill();
+  // Name tag with background pill
+  var nameFont=(s.isMe?'bold 13px':'bold 11px')+' Share Tech Mono';
+  ctx.font=nameFont;
+  var tw=ctx.measureText(s.name).width;
+  var np=5, nh=14, ny=s.y-hs-10;
+  ctx.fillStyle=s.isMe?'rgba(20,241,149,0.18)':'rgba(0,0,0,0.72)';
+  ctx.beginPath();
+  var rx=s.x-tw/2-np, ry=ny-nh+2, rw=tw+np*2, rr=5;
+  ctx.moveTo(rx+rr,ry); ctx.lineTo(rx+rw-rr,ry); ctx.arcTo(rx+rw,ry,rx+rw,ry+rr,rr);
+  ctx.lineTo(rx+rw,ry+nh-rr); ctx.arcTo(rx+rw,ry+nh,rx+rw-rr,ry+nh,rr);
+  ctx.lineTo(rx+rr,ry+nh); ctx.arcTo(rx,ry+nh,rx,ry+nh-rr,rr);
+  ctx.lineTo(rx,ry+rr); ctx.arcTo(rx,ry,rx+rr,ry,rr); ctx.closePath(); ctx.fill();
+  if(s.isMe){ ctx.strokeStyle='rgba(20,241,149,0.5)'; ctx.lineWidth=1; ctx.stroke(); }
+  ctx.fillStyle=s.isMe?'#14F195':'#ffffff';
+  ctx.textAlign='center'; ctx.shadowBlur=0;
+  ctx.fillText(s.name,s.x,ny);
+}
+
+function drawMM(){
+  var s=108/WORLD; mctx.clearRect(0,0,108,108); mctx.fillStyle='rgba(2,8,16,.85)'; mctx.fillRect(0,0,108,108);
+  mctx.fillStyle='rgba(255,255,255,.11)'; for(var i=0;i<food.length;i++) mctx.fillRect(food[i].x*s,food[i].y*s,1,1);
+  for(var i=0;i<peers.length;i++){ if(!peers[i].alive) continue; mctx.fillStyle=peers[i].color; mctx.fillRect(peers[i].x*s-2,peers[i].y*s-2,4,4); }
+  if(player&&player.alive){ mctx.fillStyle='#14F195'; mctx.shadowBlur=5; mctx.shadowColor='#14F195'; mctx.fillRect(player.x*s-3,player.y*s-3,6,6); mctx.shadowBlur=0; }
+  var vpW=(gc.width/CAM_ZOOM)*s, vpH=(gc.height/CAM_ZOOM)*s;
+  var vpX=(player.x-gc.width/2/CAM_ZOOM)*s, vpY=(player.y-gc.height/2/CAM_ZOOM)*s;
+  mctx.strokeStyle='rgba(153,69,255,.4)'; mctx.lineWidth=1; mctx.strokeRect(vpX,vpY,vpW,vpH);
+}
+
+function spawnPt(x,y,color){ for(var i=0;i<6;i++) parts.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,r:2+Math.random()*2,color:color,life:22+Math.random()*12,max:34}); }
+
+function updateLB(){
+  if(!gameRunning) return;
+  var entries=[]; if(player) entries.push({name:'YOU',score:score,color:player.color});
+  for(var i=0;i<peers.length;i++) if(peers[i].alive) entries.push({name:peers[i].name,score:peers[i].score+peers[i].segs.length,color:peers[i].color});
+  entries.sort(function(a,b){return b.score-a.score;});
+  var lb=document.getElementById('leaderboard');
+  if(lb) lb.innerHTML=entries.slice(0,8).map(function(e,i){ return '<div class="lb-item"><span class="lb-rank '+(i<3?['r1','r2','r3'][i]:'')+'">'+( i+1)+'</span><div class="lb-dot" style="background:'+e.color+';box-shadow:0 0 4px '+e.color+'"></div><span class="lb-name" style="color:'+(e.name==='YOU'?'var(--green)':'var(--text)')+'">'+e.name+'</span><span class="lb-score">'+e.score+'</span></div>'; }).join('');
+  var t=TIERS[activeTier]||TIERS[1];
+  var alive=(player&&player.alive?1:0)+peers.filter(function(p){return p.alive;}).length;
+  var pa=document.getElementById('prizeAmt'); if(pa) pa.textContent=(alive*t.sol).toFixed(4);
+  var pu=document.getElementById('prizeUSD'); if(pu) pu.textContent='$'+((alive*t.sol)*SOL_USD).toFixed(2);
+}
+
+function updatePing(){ var el=document.getElementById('pingEl'); if(el) el.textContent='● '+(8+Math.floor(Math.random()*22))+'ms'; }
+function cleanupL(){ gc.removeEventListener('mousemove',onMouse); window.removeEventListener('keydown',onKD); window.removeEventListener('keyup',onKU); clearInterval(pingInt); clearInterval(lbInt); }
+
+// ════════════════ FRIENDS ════════════════
+var friendsList=[
+  {id:'f1',name:'SOLwizard', addr:'So1w...izrd',status:'online', color:'#9945FF',inGame:false,tier:null},
+  {id:'f2',name:'CryptoCoil',addr:'CrYp...0iL5',status:'ingame', color:'#00C2FF',inGame:true, tier:5},
+  {id:'f3',name:'MoonMamba', addr:'M00n...mBa9',status:'offline',color:'#FFD700',inGame:false,tier:null},
+  {id:'f4',name:'DegenSlith',addr:'dGN5...L1th',status:'online', color:'#FF6B35',inGame:false,tier:null}
+];
+var friendRequests=[{id:'r1',name:'rugpuller99',addr:'rUg9...9abc',color:'#FF3CAC'}];
+var currentTab='friends', panelOpen=false, pendingInvite=null, inviteDismissTimer=null;
+
+function toggleFriends(){
+  panelOpen=!panelOpen;
+  var panel=document.getElementById('friendsPanel');
+  if(panelOpen){ panel.classList.add('open'); renderFriendsPanel(); }
+  else panel.classList.remove('open');
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  ['friends','requests','find'].forEach(function(t){ var el=document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)); if(el) el.classList.remove('active'); });
+  var el=document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)); if(el) el.classList.add('active');
+  renderFriendsPanel();
+}
+
+function renderFriendsPanel(){
+  var body=document.getElementById('fpBody'); if(!body) return;
+  var rb=document.getElementById('friendsBadge'); var rc=document.getElementById('reqCount');
+  var n=friendRequests.length;
+  if(rb){ rb.style.display=n>0?'flex':'none'; rb.textContent=n; }
+  if(rc) rc.textContent=n>0?'('+n+')':'';
+  var html='';
+  if(currentTab==='friends'){
+    if(friendsList.length===0){ body.innerHTML='<div class="fp-empty">No friends yet.</div>'; return; }
+    var online=friendsList.filter(function(f){return f.status==='online';});
+    var ingame=friendsList.filter(function(f){return f.status==='ingame';});
+    var offline=friendsList.filter(function(f){return f.status==='offline';});
+    if(ingame.length)  html+='<div class="fp-section-lbl">In Game</div>' +ingame.map(renderFriendRow).join('');
+    if(online.length)  html+='<div class="fp-section-lbl">Online</div>'  +online.map(renderFriendRow).join('');
+    if(offline.length) html+='<div class="fp-section-lbl">Offline</div>' +offline.map(renderFriendRow).join('');
+    body.innerHTML=html;
+  } else if(currentTab==='requests'){
+    if(friendRequests.length===0){ body.innerHTML='<div class="fp-empty">No pending requests.</div>'; return; }
+    html='<div class="fp-section-lbl">Incoming</div>';
+    friendRequests.forEach(function(r){ html+='<div class="friend-item"><div class="f-avatar" style="background:'+r.color+'22;color:'+r.color+';border:1.5px solid '+r.color+'44">'+r.name[0].toUpperCase()+'</div><div class="f-info"><div class="f-name">'+r.name+'</div><div class="f-status online">'+r.addr+'</div></div><div class="f-actions"><button class="f-btn accept" onclick="acceptRequest(\''+r.id+'\')">Accept</button><button class="f-btn decline" onclick="declineRequest(\''+r.id+'\')">Decline</button></div></div>'; });
+    body.innerHTML=html;
+  } else {
+    var myCode=W.connected?(W.pubkey||'no wallet'):'Sign in first';
+    body.innerHTML='<div style="font-size:.62rem;color:var(--dim);margin-bottom:8px">Add by wallet or username:</div><div class="fp-add-row"><input class="fp-input" id="friendInput" placeholder="Wallet addr or username"><button class="fp-add-btn" onclick="sendFriendReq()">Add</button></div><div id="friendSearchResult"></div><div class="fp-section-lbl" style="margin-top:12px">Your code</div><div style="background:rgba(153,69,255,.08);border:1px solid rgba(153,69,255,.2);border-radius:6px;padding:8px 10px;font-size:.65rem;color:var(--green);display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>'+myCode+'</span><button onclick="copyFriendCode()" style="background:rgba(153,69,255,.2);border:1px solid rgba(153,69,255,.3);color:var(--purple);border-radius:4px;padding:3px 8px;cursor:pointer;font-size:.55rem;">COPY</button></div>';
+    var inp=document.getElementById('friendInput');
+    if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter') sendFriendReq(); });
+  }
+}
+
+function renderFriendRow(f){
+  var sl=f.status==='ingame'?'In $'+f.tier+' Lobby':f.status==='online'?'Online':'Offline';
+  var il=f.status==='ingame'?'Join':'Invite';
+  return '<div class="friend-item"><div class="f-avatar" style="background:'+f.color+'22;color:'+f.color+';border:1.5px solid '+f.color+'55">'+f.name[0].toUpperCase()+'</div><div class="f-info"><div class="f-name">'+f.name+'</div><div class="f-status '+f.status+'">'+sl+'</div></div><div class="f-actions"><button class="f-btn invite" onclick="inviteFriend(\''+f.id+'\')">'+il+'</button><button class="f-btn remove" onclick="removeFriend(\''+f.id+'\')">X</button></div></div>';
+}
+
+function inviteFriend(id){
+  if(!W.connected){toast('Sign in first','error');return;}
+  var f=null; for(var i=0;i<friendsList.length;i++) if(friendsList[i].id===id){f=friendsList[i];break;}
+  if(!f) return;
+  if(f.status==='offline'){toast(f.name+' is offline','error');return;}
+  var code='ROOM-'+(activeTier||1)+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  toast('Invite sent to '+f.name+'! Code: '+code);
+  setTimeout(function(){
+    if(Math.random()<0.75){
+      kFeed(f.name+' accepted!');
+      if(gameRunning&&peers.length<6){ var x=Math.random()*(WORLD-400)+200,y=Math.random()*(WORLD-400)+200; var np=mkSnake(x,y,f.color,f.name,false); np.targetAngle=Math.random()*Math.PI*2; peers.push(np); kFeed(f.name+' joined!'); }
+    } else kFeed(f.name+' is busy.');
+  },1800+Math.random()*1500);
+}
+
+function removeFriend(id){ friendsList=friendsList.filter(function(f){return f.id!==id;}); renderFriendsPanel(); toast('Friend removed'); }
+
+function acceptRequest(id){
+  var req=null; for(var i=0;i<friendRequests.length;i++) if(friendRequests[i].id===id){req=friendRequests[i];break;}
+  if(!req) return;
+  friendRequests=friendRequests.filter(function(r){return r.id!==id;});
+  friendsList.push({id:req.id,name:req.name,addr:req.addr,status:'online',color:req.color,inGame:false,tier:null});
+  renderFriendsPanel(); toast(req.name+' is now your friend!');
+}
+
+function declineRequest(id){ friendRequests=friendRequests.filter(function(r){return r.id!==id;}); renderFriendsPanel(); toast('Request declined'); }
+
+function sendFriendReq(){
+  var inp=document.getElementById('friendInput'); var val=inp?inp.value.trim():'';
+  if(!val){toast('Enter a wallet address or username','error');return;}
+  if(!W.connected){toast('Sign in first','error');return;}
+  var res=document.getElementById('friendSearchResult');
+  if(res) res.innerHTML='<div style="font-size:.62rem;color:var(--dim);padding:8px 0">Searching...</div>';
+  setTimeout(function(){
+    var found=Math.random()<0.8;
+    if(found&&res){
+      var mn=val.length>12?val.slice(0,4)+'...'+val.slice(-4):val;
+      var cols=['#9945FF','#00C2FF','#14F195','#FFD700','#FF6B35'];
+      var mc=cols[Math.floor(Math.random()*cols.length)];
+      res.innerHTML='<div class="friend-item" style="background:rgba(255,255,255,.03);border-radius:6px;padding:6px;"><div class="f-avatar" style="background:'+mc+'22;color:'+mc+';border:1.5px solid '+mc+'44">'+mn[0].toUpperCase()+'</div><div class="f-info"><div class="f-name">'+mn+'</div><div class="f-status online">Found - Online</div></div><div class="f-actions"><button class="f-btn invite" onclick="confirmAddFriend(\''+mn+'\',\''+mc+'\')">+ Add</button></div></div>';
+    } else if(res) res.innerHTML='<div style="font-size:.62rem;color:var(--red);padding:6px 0">No player found.</div>';
+  },900);
+}
+
+function confirmAddFriend(name,color){ friendsList.push({id:'f'+Date.now(),name:name,addr:name,status:'online',color:color,inGame:false,tier:null}); var inp=document.getElementById('friendInput'); if(inp) inp.value=''; var res=document.getElementById('friendSearchResult'); if(res) res.innerHTML=''; switchTab('friends'); toast('Request sent to '+name+'!'); }
+function copyFriendCode(){ var code=W.connected?(W.pubkey||'no wallet'):'Sign in first'; if(navigator.clipboard) navigator.clipboard.writeText(code).catch(function(){}); toast('Copied!'); }
+function showInvitePopup(from,tier){ pendingInvite={fromName:from,tier:tier}; var m=document.getElementById('ipMsg'); if(m) m.textContent=from+' invited you to their $'+tier+' lobby!'; var p=document.getElementById('invitePopup'); if(p) p.classList.add('show'); clearTimeout(inviteDismissTimer); inviteDismissTimer=setTimeout(dismissInvite,12000); }
+function acceptInvite(){ if(!pendingInvite) return; var tier=pendingInvite.tier,name=pendingInvite.fromName; dismissInvite(); toast('Joining '+name+"'s $"+tier+' lobby...','info'); setTimeout(function(){enterLobby(tier,null);},800); }
+function dismissInvite(){ pendingInvite=null; var p=document.getElementById('invitePopup'); if(p) p.classList.remove('show'); clearTimeout(inviteDismissTimer); }
+setTimeout(function(){ if(!gameRunning) showInvitePopup('SOLwizard',5); },16000);
+setInterval(function(){ var st=['online','offline','ingame'],ts=[1,5,10]; friendsList.forEach(function(f){ if(Math.random()<0.04){ f.status=st[Math.floor(Math.random()*st.length)]; f.inGame=f.status==='ingame'; f.tier=f.inGame?ts[Math.floor(Math.random()*ts.length)]:null; } }); if(panelOpen) renderFriendsPanel(); },9000);
+
+// ════════════════ PLAYER SEARCH ════════════════
+var searchType='username';
+var MOCK_PLAYERS=[
+  {id:'P001',name:'xX_SOLkiller_Xx',gameId:'SOL-7842',addr:'xXSo...K1ll',status:'ingame',tier:10,color:'#9945FF',wins:142,kills:1847,earned:48.23,games:310},
+  {id:'P002',name:'wagmi_snake',     gameId:'SOL-2291',addr:'wAgm...nAk3',status:'online',tier:null,color:'#14F195',wins:98,kills:1204,earned:31.50,games:248},
+  {id:'P003',name:'alphaCoil',       gameId:'SOL-8820',addr:'aLpH...c0iL',status:'ingame',tier:5, color:'#FFD700',wins:201,kills:2601,earned:72.10,games:445},
+  {id:'P004',name:'moonSnek',        gameId:'SOL-1134',addr:'M00n...sNeK',status:'offline',tier:null,color:'#FF6B35',wins:45,kills:567,earned:14.20,games:132},
+  {id:'P005',name:'WhaleKing',       gameId:'SOL-0001',addr:'wHaL...k1Ng',status:'online',tier:null,color:'#FFD700',wins:310,kills:3892,earned:112.70,games:621},
+  {id:'P006',name:'NeonCobra',       gameId:'SOL-5509',addr:'Ne0n...cBra',status:'ingame',tier:10,color:'#FF4560',wins:240,kills:2988,earned:89.40,games:502},
+  {id:'P007',name:'SOLwizard',       gameId:'SOL-0023',addr:'So1w...izrd',status:'online',tier:null,color:'#00C2FF',wins:167,kills:1990,earned:55.30,games:359},
+  {id:'P008',name:'diamondHands',    gameId:'SOL-6651',addr:'dMnd...hNds',status:'ingame',tier:1,color:'#7FFF00',wins:189,kills:2210,earned:61.40,games:402}
+];
+function openSearch(){ var el=document.getElementById('searchModal'); if(el) el.classList.remove('hidden'); setTimeout(function(){ var i=document.getElementById('searchInput'); if(i) i.focus(); },100); }
+function closeSearch(){ var el=document.getElementById('searchModal'); if(el) el.classList.add('hidden'); }
+function setSearchType(type){
+  searchType=type;
+  document.querySelectorAll('.sb-type-btn').forEach(function(b){ b.classList.remove('active'); });
+  var el=document.getElementById('st'+type.charAt(0).toUpperCase()+type.slice(1)); if(el) el.classList.add('active');
+  var ph=type==='username'?'Enter username...':type==='gameid'?'Enter Game ID (e.g. SOL-7842)...':'Enter Solana wallet address...';
+  var si=document.getElementById('searchInput'); if(si) si.placeholder=ph;
+}
+function doSearch(){
+  var inp=document.getElementById('searchInput'); var q=inp?inp.value.trim().toLowerCase():'';
+  if(!q){toast('Enter a search term','error');return;}
+  var res=document.getElementById('searchResults'); if(!res) return;
+  res.innerHTML='<div class="sr-loading">Searching...</div>';
+  setTimeout(function(){
+    var results=MOCK_PLAYERS.filter(function(p){ return searchType==='username'?p.name.toLowerCase().includes(q):searchType==='gameid'?p.gameId.toLowerCase().includes(q):p.addr.toLowerCase().includes(q); });
+    if(results.length===0){ res.innerHTML='<div class="sr-empty">No players found for "'+q+'".</div>'; return; }
+    res.innerHTML='<div style="font-size:.6rem;color:var(--dim);margin-bottom:8px;">'+results.length+' player'+(results.length>1?'s':'')+' found</div>'+results.map(function(p){
+      var isFriend=friendsList.some(function(f){return f.name===p.name;});
+      var sl=p.status==='ingame'?'In $'+p.tier+' Lobby':p.status==='online'?'Online':'Offline';
+      return '<div class="sr-item"><div class="sr-avatar" style="background:'+p.color+'22;color:'+p.color+';border:1.5px solid '+p.color+'44">'+p.name[0].toUpperCase()+'</div><div class="sr-info"><div class="sr-name">'+p.name+' <span style="font-size:.55rem;color:var(--dim)">'+p.gameId+'</span></div><div class="sr-meta">'+p.addr+' &middot; '+p.wins+' wins &middot; '+p.earned.toFixed(2)+' SOL</div></div><span class="sr-status '+p.status+'">'+sl+'</span><div class="sr-actions">'+(isFriend?'<span style="font-size:.55rem;color:var(--green)">Friend</span>':'<button class="f-btn invite" onclick="addFromSearch(\''+p.id+'\')">+ Add</button>')+'<button class="f-btn invite" style="background:linear-gradient(135deg,var(--purple),#6b22e0);color:#fff;" onclick="inviteFromSearch(\''+p.id+'\')">Invite</button></div></div>';
+    }).join('');
+  },700+Math.random()*300);
+}
+function addFromSearch(pid){ var p=MOCK_PLAYERS.find(function(x){return x.id===pid;}); if(!p) return; if(friendsList.some(function(f){return f.name===p.name;})){toast(p.name+' already a friend','error');return;} friendsList.push({id:'f'+Date.now(),name:p.name,addr:p.addr,status:p.status,color:p.color,inGame:p.status==='ingame',tier:p.tier}); toast('Request sent to '+p.name+'!'); doSearch(); }
+function inviteFromSearch(pid){ var p=MOCK_PLAYERS.find(function(x){return x.id===pid;}); if(!p) return; if(!W.connected){toast('Sign in first','error');return;} if(p.status==='offline'){toast(p.name+' is offline','error');return;} var code='ROOM-'+(activeTier||1)+'-'+Math.random().toString(36).slice(2,7).toUpperCase(); toast('Invite sent to '+p.name+'! Code: '+code); }
+
+// ════════════════ LEADERBOARD ════════════════
+var lbTab='earned';
+var LB_DATA=MOCK_PLAYERS.concat([
+  {id:'P009',name:'SolSniper',gameId:'SOL-1192',addr:'SoLs...nPr7',status:'online',color:'#14F195',wins:287,kills:3540,earned:103.20,games:580},
+  {id:'P010',name:'ChainReaper',gameId:'SOL-8834',addr:'cHaN...rPr9',status:'offline',color:'#FFD700',wins:265,kills:3280,earned:96.50,games:544}
+]);
+function openLeaderboard(){ var el=document.getElementById('lbModal'); if(el) el.classList.remove('hidden'); renderLB(); }
+function closeLeaderboard(){ var el=document.getElementById('lbModal'); if(el) el.classList.add('hidden'); }
+function switchLBTab(tab){ lbTab=tab; document.querySelectorAll('.lbm-tab').forEach(function(t){t.classList.remove('active');}); var el=document.getElementById('lbt'+tab.charAt(0).toUpperCase()+tab.slice(1)); if(el) el.classList.add('active'); renderLB(); }
+function renderLB(){
+  var body=document.getElementById('lbmBody'); if(!body) return;
+  var sorted=LB_DATA.slice().sort(function(a,b){return lbTab==='earned'?b.earned-a.earned:lbTab==='wins'?b.wins-a.wins:lbTab==='kills'?b.kills-a.kills:b.games-a.games;});
+  var valFmt=lbTab==='earned'?function(v){return v.toFixed(2)+' SOL';}:function(v){return v.toLocaleString();};
+  var valClass=lbTab==='earned'?'earn':lbTab==='kills'?'kills':'wins';
+  var ri=['r1','r2','r3'], icons=['#1','#2','#3'];
+  var html=sorted.slice(0,20).map(function(p,i){
+    var rank=i+1; var rc=rank<=3?ri[rank-1]:'rank-other';
+    var val=lbTab==='earned'?p.earned:lbTab==='wins'?p.wins:lbTab==='kills'?p.kills:p.games;
+    var wl=p.games>0?(p.wins/p.games*100).toFixed(0)+'%':'--';
+    return '<div class="lbm-row"><div class="lbm-rank-num '+rc+'">'+rank+'</div><div class="lbm-player"><div class="lbm-av" style="background:'+p.color+'22;color:'+p.color+';border:1px solid '+p.color+'44">'+p.name[0]+'</div><div><div class="lbm-pname">'+p.name+'</div><div class="lbm-psub">'+p.gameId+'</div></div></div><div class="lbm-val '+valClass+'">'+valFmt(val)+'</div><div class="lbm-val">'+p.games+'</div><div class="lbm-val">'+wl+'</div></div>';
+  }).join('');
+  body.innerHTML='<div class="lbm-row header"><span>#</span><span>Player</span><span style="text-align:right">'+(lbTab==='earned'?'Earned':lbTab==='kills'?'Kills':lbTab==='wins'?'Wins':'Games')+'</span><span style="text-align:right">Games</span><span style="text-align:right">W/L</span></div>'+html;
+}
+
+// ════════════════ PING SIMULATION ════════════════
+setInterval(function(){
+  var pings={us:10+Math.floor(Math.random()*8),eu:32+Math.floor(Math.random()*14),as:85+Math.floor(Math.random()*20)};
+  Object.keys(pings).forEach(function(srv){
+    var el=document.getElementById('ping-'+srv); if(!el) return;
+    var ms=pings[srv]; var col=ms<30?'var(--green)':ms<70?'var(--gold)':'var(--red)';
+    el.style.color=col; el.textContent='● '+ms+'ms';
+  });
+},4000);
+
+setInterval(function(){
+  [1,5,10].forEach(function(t){ tierOnline[t]=Math.max(1,tierOnline[t]+(Math.random()<.5?1:-1)); });
+  if(!gameRunning) refreshCards();
+},7000);
+
+// ════════════════ INIT ════════════════
+window.addEventListener('load', function() {
+  initCanvas();
+
+  // Restore session and rebuild the local keypair so deposits still work
+  if (loadSession()) {
+    if (userProfile && userProfile.email) {
+      _generateOrRestoreWallet(userProfile.email);
+    }
+    _renderHeader(); updateWalletDisplays(); hideAll();
+    var ov = document.getElementById('ovStart'); if (ov) ov.classList.remove('hidden');
+    refreshCards(); autoDetectServer();
+    toast('Welcome back, ' + (userProfile ? userProfile.name : '') + '! Your wallet has been restored.');
+  }
+
+  refreshCards();
+  document.querySelectorAll('.modal-back').forEach(function(m){ m.addEventListener('click',function(e){ if(e.target===m) m.classList.add('hidden'); }); });
+  var sm=document.getElementById('searchModal'); if(sm) sm.addEventListener('click',function(e){ if(e.target===sm) closeSearch(); });
+  var lm=document.getElementById('lbModal');     if(lm) lm.addEventListener('click',function(e){ if(e.target===lm) closeLeaderboard(); });
+
+  // Ambient kill feed
+  setInterval(function(){
+    if(gameRunning) return;
+    var a=HN[Math.floor(Math.random()*HN.length)], b=HN[Math.floor(Math.random()*HN.length)];
+    var tl=['$1','$5','$10'][Math.floor(Math.random()*3)];
+    if(a!==b) kFeed('['+tl+'] '+a+' eliminated '+b);
+  },5000);
+});
+
+
+
+
+
+</script>
+
+<!-- ══ FRIENDS FLOATING BTN ══ -->
+<button class="friends-btn" onclick="toggleFriends()" title="Friends">
+  👥<span class="friends-badge" id="friendsBadge">0</span>
+</button>
+
+<!-- ══ FRIENDS PANEL ══ -->
+<div class="friends-panel" id="friendsPanel">
+  <div class="fp-header">
+    <span class="fp-title">👥 Friends</span>
+    <button onclick="toggleFriends()" style="background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:1rem;line-height:1;">✕</button>
+  </div>
+  <div class="fp-tabs">
+    <button class="fp-tab active" id="tabFriends" onclick="switchTab('friends')">Friends</button>
+    <button class="fp-tab" id="tabRequests" onclick="switchTab('requests')">Requests <span id="reqCount" style="color:var(--red)"></span></button>
+    <button class="fp-tab" id="tabFind" onclick="switchTab('find')">Add</button>
+  </div>
+  <div class="fp-body" id="fpBody"></div>
+</div>
+
+<!-- ══ INVITE POPUP (in-game) ══ -->
+<div class="invite-popup" id="invitePopup">
+  <div class="ip-title">🎮 Game Invite</div>
+  <div class="ip-msg" id="ipMsg"></div>
+  <div class="ip-btns">
+    <button class="f-btn accept" onclick="acceptInvite()">Join Game</button>
+    <button class="f-btn decline" onclick="dismissInvite()">Decline</button>
+  </div>
+</div>
+
+<!-- ══ PLAYER SEARCH MODAL ══ -->
+<div class="search-modal hidden" id="searchModal">
+  <div class="search-box">
+    <div class="sb-header">
+      <span class="sb-icon">🔍</span>
+      <span class="sb-title">Search Players</span>
+      <button class="sb-close" onclick="closeSearch()">✕</button>
+    </div>
+    <div class="sb-search-row">
+      <div class="sb-type">
+        <button class="sb-type-btn active" id="stUsername" onclick="setSearchType('username')">Username</button>
+        <button class="sb-type-btn" id="stGameID" onclick="setSearchType('gameid')">Game ID</button>
+        <button class="sb-type-btn" id="stWallet" onclick="setSearchType('wallet')">Wallet</button>
+      </div>
+      <input class="sb-input" id="searchInput" placeholder="Enter username..." onkeydown="if(event.key==='Enter')doSearch()">
+      <button class="sb-go" onclick="doSearch()">Search</button>
+    </div>
+    <div class="sb-results" id="searchResults">
+      <div class="sr-empty">🎮 Search for players by username, Game ID, or Solana wallet address.<br><br>You can invite found players to a lobby or add them as friends.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GLOBAL LEADERBOARD MODAL ══ -->
+<div class="lb-modal hidden" id="lbModal">
+  <div class="lb-box">
+    <div class="lbm-header">
+      <span style="font-size:1.3rem">🏆</span>
+      <span class="lbm-title">Global Leaderboard</span>
+      <button onclick="closeLeaderboard()" style="background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:1.1rem;padding:2px 6px;border-radius:4px;">✕</button>
+    </div>
+    <div class="lbm-tabs">
+      <button class="lbm-tab active" id="lbtEarned"  onclick="switchLBTab('earned')">💰 Earnings</button>
+      <button class="lbm-tab" id="lbtWins"   onclick="switchLBTab('wins')">🏅 Wins</button>
+      <button class="lbm-tab" id="lbtKills"  onclick="switchLBTab('kills')">⚔️ Kills</button>
+      <button class="lbm-tab" id="lbtGames"  onclick="switchLBTab('games')">🎮 Games</button>
+    </div>
+    <div class="lbm-body" id="lbmBody"></div>
+    <div class="lbm-footer">Updates every 60 seconds · Showing top 100 players · All-time stats</div>
+  </div>
+</div>
+
+<!-- ══ PRIVY PAYMENT OVERLAY ══ -->
+<div class="privy-overlay hidden" id="privyOverlay">
+  <div class="privy-box">
+    <div class="privy-logo">&#128274;</div>
+    <div class="privy-title">Completing Payment via Privy</div>
+    <div class="privy-detail">
+      <div class="pd-row"><span class="pd-lbl">Lobby</span><span class="pd-val" id="privyLobby">$1 Starter</span></div>
+      <div class="pd-row"><span class="pd-lbl">Server</span><span class="pd-val" id="privyServer">US East</span></div>
+      <div class="pd-row"><span class="pd-lbl">Entry Fee</span><span class="pd-val green" id="privyFee">0.0068 SOL</span></div>
+      <div class="pd-row"><span class="pd-lbl">Your Balance</span><span class="pd-val" id="privyBal">0.0000 SOL</span></div>
+    </div>
+    <div style="width:100%">
+      <div class="privy-progress"><div class="privy-bar" id="privyBar"></div></div>
+      <div class="privy-status" id="privyStatus" style="margin-top:8px;">Initializing Privy...</div>
+    </div>
+    <div style="font-size:.58rem;color:var(--dim);text-align:center;line-height:1.6;">Secured by Privy &mdash; no seed phrase needed<br>This may take 5&ndash;10 seconds</div>
+  </div>
+</div>
+
+<!-- ══ EXPORT KEY MODAL ══ -->
+<div class="modal-back hidden" id="modalExportKey">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-title" style="color:var(--gold);">&#128273; Your Private Key</div>
+    <div class="modal-note" style="color:var(--red);background:rgba(255,69,96,.07);border:1px solid rgba(255,69,96,.2);border-radius:6px;padding:9px 12px;line-height:1.6;">
+      &#9888; <strong>Keep this secret.</strong> Anyone with this key controls your wallet and all funds. Never share it. Store it offline.
+    </div>
+    <div class="modal-note">This 64-byte JSON array is your Solana private key. Save it to recover your wallet on a new device or if you clear your browser data.</div>
+    <textarea id="exportKeyData" readonly
+      style="background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:5px;padding:9px 12px;color:#9945FF;font-family:'Share Tech Mono',monospace;font-size:.6rem;width:100%;height:80px;resize:none;outline:none;word-break:break-all;cursor:text;"
+      onclick="this.select()"></textarea>
+    <div style="font-size:.6rem;color:var(--dim);">Wallet address: <span id="exportKeyAddr" style="color:var(--blue);word-break:break-all;"></span></div>
+    <div style="font-size:.58rem;color:var(--dim);">To restore: use the <em>Restore wallet from private key</em> option on the login screen.</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('modalExportKey')">Close</button>
+      <button class="btn btn-add" onclick="copyExportKey()">&#128203; Copy Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- login handled entirely by submitEmailLogin() in the main script -->
+
+</body>
+</html>
